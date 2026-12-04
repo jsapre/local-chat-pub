@@ -1,0 +1,22 @@
+# Build output
+/bin/
+/dist/
+
+# Runtime data (SQLite DB, uploads, TLS keys)
+/tnchi-data/
+*.db
+*.db-wal
+*.db-shm
+
+# Frontend
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+
+# Local / secrets
+.claude/settings.local.json
+.env
+.env.*
+
+# OS / editor
+.DS_Store

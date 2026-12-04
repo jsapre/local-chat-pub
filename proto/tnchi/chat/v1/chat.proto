@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package tnchi.chat.v1;
+
+option go_package = "tnchi.com/local-chat/gen/tnchi/chat/v1;chatv1";
+
+// ---------- Shared types ----------
+
+message User {
+  string id = 1;
+  string nickname = 2;
+}
+
+message Room {
+  string id = 1;
+  string name = 2;
+  int64 created_at_ms = 3;
+}
+
+message FileRef {
+  string id = 1;
+  string name = 2;
+  int64 size = 3;
+  string mime_type = 4;
+}
+
+message Message {
+  string id = 1;
+  string room_id = 2;
+  User author = 3;
+  string text = 4;
+  // Set when the message carries an uploaded file (see POST /files/upload/{room_id}).
+  FileRef file = 5;
+  int64 created_at_ms = 6;
+}
+
+// ---------- AuthService ----------
+
+service AuthService {
+  // Join exchanges the server PIN and a nickname for a session cookie.
+  // The only RPC callable without a session.
+  rpc Join(JoinRequest) returns (JoinResponse);
+  // Me returns the current session's user, or Unauthenticated.
+  rpc Me(MeRequest) returns (MeResponse);
+}
+
+message JoinRequest {
+  string pin = 1;
+  string nickname = 2;
+}
+
+message JoinResponse {
+  User user = 1;
+}
+
+message MeRequest {}
+
+message MeResponse {
+  User user = 1;
+}
+
+// ---------- RoomService ----------
+
+service RoomService {
+  rpc CreateRoom(CreateRoomRequest) returns (CreateRoomResponse);
+  rpc ListRooms(ListRoomsRequest) returns (ListRoomsResponse);
+}
+
+message CreateRoomRequest {
+  string name = 1;
+}
+
+message CreateRoomResponse {
+  Room room = 1;
+}
+
+message ListRoomsRequest {}
+
+message ListRoomsResponse {
+  repeated Room rooms = 1;
+}
+
+// ---------- ChatService ----------
+
+service ChatService {
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  // ListMessages pages backwards through history. Results are oldest-first.
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+  // Subscribe streams live events for one room until the client disconnects.
+  rpc Subscribe(SubscribeRequest) returns (stream SubscribeResponse);
+}
+
+message SendMessageRequest {
+  string room_id = 1;
+  string text = 2;
+}
+
+message SendMessageResponse {
+  Message message = 1;
+}
+
+message ListMessagesRequest {
+  string room_id = 1;
+  // Only messages created strictly before this time; 0 means "now".
+  int64 before_ms = 2;
+  // Max messages to return; 0 means server default (50), capped at 200.
+  int32 limit = 3;
+}
+
+message ListMessagesResponse {
+  repeated Message messages = 1;
+}
+
+message SubscribeRequest {
+  string room_id = 1;
+}
+
+message Presence {
+  // Users currently subscribed to the room, deduplicated.
+  repeated User users = 1;
+}
+
+message SubscribeResponse {
+  oneof event {
+    Message message = 1;
+    Presence presence = 2;
+    // Broadcast to every subscriber, whatever room they are watching.
+    Room room_created = 3;
+  }
+}

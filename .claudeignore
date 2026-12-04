@@ -1,0 +1,18 @@
+# NOTE: Claude Code does not read this file.
+# The real enforcement is the "permissions.deny" list in .claude/settings.json.
+# This file mirrors that list for humans; keep the two in sync.
+
+# Runtime data: SQLite DB, uploaded files, TLS keys
+tnchi-data/
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.pem
+
+# Secrets
+.env
+.env.*
+
+# Dependencies
+web/node_modules/
