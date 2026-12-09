@@ -1,12 +1,12 @@
 # Build output
-/bin/
-/dist/
+**/bin/
+**/dist/
 
 # Runtime data (SQLite DB, uploads, TLS keys)
-/tnchi-data/
-*.db
-*.db-wal
-*.db-shm
+**/tnchi-data/
+**/*.db
+**/*.db-wal
+**/*.db-shm
 
 # Frontend
 web/node_modules/

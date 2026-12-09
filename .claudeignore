@@ -4,6 +4,8 @@
 
 # Runtime data: SQLite DB, uploaded files, TLS keys
 tnchi-data/
+dist/
+bin/
 *.db
 *.db-wal
 *.db-shm
