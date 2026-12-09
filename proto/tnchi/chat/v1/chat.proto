@@ -104,6 +104,9 @@ service AdminService {
   // SetUserDisabled disables (and signs out) or re-enables a user. A disabled
   // user can't join until re-enabled.
   rpc SetUserDisabled(SetUserDisabledRequest) returns (SetUserDisabledResponse);
+  // DeleteRoom deletes a room with its messages and files. Every subscriber
+  // gets room_deleted; streams watching that room end after it.
+  rpc DeleteRoom(DeleteRoomRequest) returns (DeleteRoomResponse);
 }
 
 message UserStatus {
@@ -132,6 +135,12 @@ message SetUserDisabledRequest {
 }
 
 message SetUserDisabledResponse {}
+
+message DeleteRoomRequest {
+  string room_id = 1;
+}
+
+message DeleteRoomResponse {}
 
 // ---------- ChatService ----------
 
@@ -181,7 +190,14 @@ message SubscribeResponse {
     Room room_created = 3;
     // This user was signed out by an admin. The stream ends after it.
     SignedOut signed_out = 4;
+    // An admin deleted a room. Broadcast to every subscriber; if it is the
+    // room this stream watches, the stream ends after it.
+    RoomDeleted room_deleted = 5;
   }
+}
+
+message RoomDeleted {
+  string room_id = 1;
 }
 
 message SignedOut {

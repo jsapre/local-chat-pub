@@ -74,6 +74,7 @@ browser ──HTTPS (h2/h1.1)──▶ net/http server (one listener, :8443)
 - `internal/chat` is the in-memory hub.
   - Each room has a set of subscribers, and each subscriber gets a buffered channel. A subscriber whose buffer is full is dropped, so one slow client can't block a room.
   - `Online()` lists distinct subscribed users across rooms. `SignOut(userID, reason)` sends a `SignedOut` event to every subscription of that user and closes them. `EndSession(tokenHash, reason)` does the same for one session's subscriptions: `rpc.Subscribe` registers with `SubscribeSession`, using the hash that the auth interceptor puts on the context (`auth.SessionFrom`).
+  - `DeleteRoom(roomID)` sends `RoomDeleted` to every subscriber in every room and closes the subscriptions to that room. `rpc.Subscribe` re-checks the room after registering, closing the race with a concurrent delete.
   - Subscriptions are removed when their `context.Context` is cancelled.
   - The flow is: persist to the store first, then publish.
 - `internal/auth` handles the join PIN and sessions.
@@ -94,12 +95,13 @@ browser ──HTTPS (h2/h1.1)──▶ net/http server (one listener, :8443)
 - `internal/rpc` holds the Connect handler implementations for the generated service interfaces. Handlers stay thin: they validate input, call store/hub, and map errors to `connect.Code*`.
 - `internal/files` serves uploads and downloads as plain `net/http` handlers, not RPC, so large files stream. Routes: `POST /files/upload/{roomID}` (one multipart `file` part; creates and publishes a chat message) and `GET /files/{fileID}`. Rooms are open to every joined user, so a valid session is the access check.
   - Uploads read multipart with `MultipartReader` inside `http.MaxBytesReader`. Each file is hashed while it is written and stored at `<data-dir>/files/<sha256>`. Metadata (name, size, MIME, uploader, room) goes in SQLite. A message then references the file id.
+  - A finished upload is committed (moved to `<sha256>`, then `CreateFile`) under `blobMu`. `PruneBlobs`, called after a room is deleted, holds the same lock and removes only the blobs that no file row references (`store.BlobInUse`). Without the lock, a dedup'd upload could end up pointing at a blob that was just removed.
   - Downloads use `http.ServeContent` with `Content-Disposition: attachment`, a sanitized filename and `X-Content-Type-Options: nosniff`.
 - `proto/tnchi/chat/v1/*.proto` is the API contract. It defines:
   - `AuthService.{Join, Me, Logout}`. `Join` is the only RPC callable without a session. `Me` tells the UI whether its cookie is still valid. `Logout` deletes only the calling session, closes that session's live streams (`hub.EndSession`), and returns a `Max-Age=0` cookie. It's how a device switches, e.g. to an admin sign-in.
   - `RoomService.{CreateRoom, ListRooms}`
   - `ChatService.{SendMessage, ListMessages, Subscribe}`, where `Subscribe` is a server stream used for live messages, presence and admin sign-outs (`signed_out`, after which the stream ends). `Subscribe` re-checks the session after registering with the hub, closing the race with a concurrent admin sign-out.
-  - `AdminService.{ListUsers, LogoutUser, SetUserDisabled}`, for admins only. Admins can't target themselves or other admins. Disabling deletes the user's sessions in the same transaction, then calls `hub.SignOut`.
+  - `AdminService.{ListUsers, LogoutUser, SetUserDisabled, DeleteRoom}`, for admins only. Admins can't target themselves or other admins. Disabling deletes the user's sessions in the same transaction, then calls `hub.SignOut`. `DeleteRoom` is a hard delete: the room's messages and files go with it through `ON DELETE CASCADE`. It then calls `hub.DeleteRoom` (subscribers get `room_deleted`, and streams on that room end) and prunes unused blobs. Inserts into a room that has been deleted fail on the foreign key, which the store maps to `ErrNotFound`.
 - `gen/` (Go) and `web/src/gen/` (TS) hold **generated** code. It is committed, and you never edit it by hand. Change the `.proto` and run `make gen`.
 - `web/` is a Vite + React + TypeScript (`strict`) app. `web/embed.go` (`package web`) exposes `//go:embed all:dist`.
   - It is mobile-first and responsive, and works on iOS Safari and Android Chrome.

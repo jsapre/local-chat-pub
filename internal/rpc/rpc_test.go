@@ -34,7 +34,7 @@ func setup(t *testing.T) (newClient func() clients) {
 		t.Fatal(err)
 	}
 	hub := chat.NewHub(16)
-	svc := New(st, hub, auth.New("4242", "99999999", st), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	svc := New(st, hub, auth.New("4242", "99999999", st), nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	mux := http.NewServeMux()
 	svc.Register(mux)
 	srv := httptest.NewTLSServer(mux) // TLS so the Secure cookie round-trips

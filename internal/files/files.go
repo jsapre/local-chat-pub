@@ -11,18 +11,21 @@ package files
 
 import (
 	"bufio"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -42,6 +45,11 @@ type Handler struct {
 	dir      string
 	maxBytes int64
 	log      *slog.Logger
+
+	// blobMu serializes the short step that links a blob to a file record
+	// (placing it in dir and inserting the row) with PruneBlobs, so a blob is
+	// never removed just as a new upload starts pointing at it.
+	blobMu sync.Mutex
 }
 
 // New returns a Handler storing blobs in dir (created 0700 if missing).
@@ -101,33 +109,30 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request) {
 	defer part.Close()
 
 	name := SanitizeName(part.FileName())
-	blob, err := h.saveBlob(part)
+	blob, err := h.receiveBlob(part)
 	if err != nil {
 		h.badBody(w, err, "upload failed")
 		return
 	}
+	// The body is fully received; from here on, finish even if the client
+	// disconnects. A cancelled context can make the SQLite driver report an
+	// error for an INSERT that committed, and commitBlob would then remove a
+	// blob that a file row points at.
+	dbCtx := context.WithoutCancel(ctx)
 
 	// Uploads can run for hours: CreateFile and CreateMessage refuse a user
-	// who was disabled since the session check.
-	f, err := h.store.CreateFile(ctx, store.File{
+	// who was disabled, or a room that was deleted, since the checks above.
+	f, err := h.commitBlob(dbCtx, blob, store.File{
 		RoomID: roomID, UploaderID: u.ID, Name: name,
 		Size: blob.size, MIMEType: blob.mime, SHA256: blob.sha,
 	})
-	if errors.Is(err, store.ErrUserDisabled) {
-		http.Error(w, "not joined", http.StatusUnauthorized)
-		return
-	}
 	if err != nil {
-		h.fail(w, r, "record file", err)
+		h.storeFailed(w, r, "record file", err)
 		return
 	}
-	m, err := h.store.CreateMessage(ctx, store.NewMessage{RoomID: roomID, AuthorID: u.ID, FileID: f.ID})
-	if errors.Is(err, store.ErrUserDisabled) {
-		http.Error(w, "not joined", http.StatusUnauthorized)
-		return
-	}
+	m, err := h.store.CreateMessage(dbCtx, store.NewMessage{RoomID: roomID, AuthorID: u.ID, FileID: f.ID})
 	if err != nil {
-		h.fail(w, r, "create file message", err)
+		h.storeFailed(w, r, "create file message", err)
 		return
 	}
 	h.hub.PublishMessage(m)
@@ -138,7 +143,20 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]string{"fileId": f.ID, "messageId": m.ID})
 }
 
-type savedBlob struct {
+func (h *Handler) storeFailed(w http.ResponseWriter, r *http.Request, op string, err error) {
+	switch {
+	case errors.Is(err, store.ErrUserDisabled):
+		http.Error(w, "not joined", http.StatusUnauthorized)
+	case errors.Is(err, store.ErrNotFound): // room deleted during the upload
+		http.Error(w, "room not found", http.StatusNotFound)
+	default:
+		h.fail(w, r, op, err)
+	}
+}
+
+// receivedBlob is an upload written to a temp file in dir, not yet in place.
+type receivedBlob struct {
+	tmp  string // temp file path
 	sha  string
 	size int64
 	mime string
@@ -146,20 +164,24 @@ type savedBlob struct {
 
 var errTooLarge = errors.New("file too large")
 
-// saveBlob streams src to a temp file while hashing, then renames it to <dir>/<sha256>.
-func (h *Handler) saveBlob(src io.Reader) (savedBlob, error) {
+// receiveBlob streams src to a temp file in dir while hashing it. The caller
+// must pass the result to commitBlob, which consumes the temp file.
+func (h *Handler) receiveBlob(src io.Reader) (receivedBlob, error) {
 	br := bufio.NewReaderSize(src, 512)
 	head, _ := br.Peek(512) // short read is fine for small files
 	mimeType := http.DetectContentType(head)
 
 	tmp, err := os.CreateTemp(h.dir, ".upload-*")
 	if err != nil {
-		return savedBlob{}, err
+		return receivedBlob{}, err
 	}
-	defer os.Remove(tmp.Name()) // no-op after rename
+	fail := func(err error) (receivedBlob, error) {
+		os.Remove(tmp.Name())
+		return receivedBlob{}, err
+	}
 	if err := tmp.Chmod(0o600); err != nil {
 		tmp.Close()
-		return savedBlob{}, err
+		return fail(err)
 	}
 
 	hash := sha256.New()
@@ -169,21 +191,83 @@ func (h *Handler) saveBlob(src io.Reader) (savedBlob, error) {
 		err = cerr
 	}
 	if err != nil {
-		return savedBlob{}, err
+		return fail(err)
 	}
 	if n > h.maxBytes {
-		return savedBlob{}, errTooLarge
+		return fail(errTooLarge)
 	}
+	return receivedBlob{tmp: tmp.Name(), sha: hex.EncodeToString(hash.Sum(nil)), size: n, mime: mimeType}, nil
+}
 
-	sum := hex.EncodeToString(hash.Sum(nil))
-	dst := filepath.Join(h.dir, sum)
-	if _, err := os.Stat(dst); err == nil {
-		return savedBlob{sha: sum, size: n, mime: mimeType}, nil // dedup: identical content exists
+// commitBlob moves b to <dir>/<sha256> (unless identical content is already
+// there) and records f for it. If recording fails, a blob it just placed is
+// removed again. The temp file is gone when it returns. ctx should not be
+// cancellable (see upload).
+func (h *Handler) commitBlob(ctx context.Context, b receivedBlob, f store.File) (store.File, error) {
+	h.blobMu.Lock()
+	defer h.blobMu.Unlock()
+	dst := filepath.Join(h.dir, b.sha)
+	placed := false
+	if _, err := os.Stat(dst); errors.Is(err, fs.ErrNotExist) {
+		if err := os.Rename(b.tmp, dst); err != nil {
+			os.Remove(b.tmp)
+			return store.File{}, fmt.Errorf("place blob: %w", err)
+		}
+		placed = true
+	} else {
+		os.Remove(b.tmp) // dedup, or stat failed: the temp copy isn't needed
+		if err != nil {
+			return store.File{}, fmt.Errorf("stat blob: %w", err)
+		}
 	}
-	if err := os.Rename(tmp.Name(), dst); err != nil {
-		return savedBlob{}, err
+	// else dedup: identical content exists, and blobMu keeps PruneBlobs from
+	// removing it before the record below points at it.
+	rec, err := h.store.CreateFile(ctx, f)
+	if err != nil && placed {
+		// Nothing else can point at it: an existing record would have meant
+		// the blob was already there.
+		if rerr := os.Remove(dst); rerr != nil {
+			h.log.WarnContext(ctx, "remove unrecorded blob failed", "err", rerr)
+		}
 	}
-	return savedBlob{sha: sum, size: n, mime: mimeType}, nil
+	return rec, err
+}
+
+// PruneBlobs removes those of the given blobs (by SHA-256) that no file
+// record points at any more, e.g. after a room and its files were deleted.
+// Errors are logged: a leftover blob only costs disk space.
+func (h *Handler) PruneBlobs(ctx context.Context, shas []string) {
+	h.blobMu.Lock()
+	defer h.blobMu.Unlock()
+	removed := 0
+	for _, sha := range shas {
+		if !isDigest(sha) {
+			h.log.ErrorContext(ctx, "prune blobs: corrupt sha256", "sha256", sha)
+			continue
+		}
+		inUse, err := h.store.BlobInUse(ctx, sha)
+		if err != nil {
+			h.log.WarnContext(ctx, "prune blobs failed", "err", err)
+			return
+		}
+		if inUse {
+			continue
+		}
+		if err := os.Remove(filepath.Join(h.dir, sha)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			h.log.WarnContext(ctx, "remove blob failed", "err", err)
+			continue
+		}
+		removed++
+	}
+	if removed > 0 {
+		h.log.InfoContext(ctx, "unused blobs removed", "count", removed)
+	}
+}
+
+// isDigest reports whether s is a lowercase hex SHA-256, so it is safe to use
+// as a file name in dir.
+func isDigest(s string) bool {
+	return len(s) == 64 && strings.Trim(s, "0123456789abcdef") == ""
 }
 
 func (h *Handler) download(w http.ResponseWriter, r *http.Request) {
@@ -197,11 +281,15 @@ func (h *Handler) download(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// f.SHA256 was computed by us; still refuse anything that isn't a bare hex digest.
-	if len(f.SHA256) != 64 || strings.Trim(f.SHA256, "0123456789abcdef") != "" {
+	if !isDigest(f.SHA256) {
 		h.fail(w, r, "get file", fmt.Errorf("corrupt sha256 for file %s", f.ID))
 		return
 	}
 	blob, err := os.Open(filepath.Join(h.dir, f.SHA256))
+	if errors.Is(err, fs.ErrNotExist) { // its room was deleted just now
+		http.NotFound(w, r)
+		return
+	}
 	if err != nil {
 		h.fail(w, r, "open blob", err)
 		return

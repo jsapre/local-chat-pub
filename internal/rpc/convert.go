@@ -39,6 +39,8 @@ func toEvent(ev chat.Event) *chatv1.SubscribeResponse {
 		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_Message{Message: toMessage(*ev.Message)}}
 	case ev.SignedOut != nil:
 		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_SignedOut{SignedOut: &chatv1.SignedOut{Reason: ev.SignedOut.Reason}}}
+	case ev.RoomDeleted != nil:
+		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_RoomDeleted{RoomDeleted: &chatv1.RoomDeleted{RoomId: ev.RoomDeleted.RoomID}}}
 	case ev.RoomCreated != nil:
 		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_RoomCreated{RoomCreated: toRoom(*ev.RoomCreated)}}
 	default:

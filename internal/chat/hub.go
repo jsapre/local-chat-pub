@@ -14,7 +14,14 @@ type Event struct {
 	Message     *store.Message
 	Presence    []store.User
 	RoomCreated *store.Room
-	SignedOut   *SignedOut // last event before the subscription closes
+	SignedOut   *SignedOut   // last event before the subscription closes
+	RoomDeleted *RoomDeleted // last event for subscribers of that room
+}
+
+// RoomDeleted tells a subscriber that an admin deleted a room. Subscribers of
+// that room are closed after it; others only update their room list.
+type RoomDeleted struct {
+	RoomID string
 }
 
 // SignedOut tells a subscriber that an admin ended its user's sessions.
@@ -99,6 +106,27 @@ func (h *Hub) PublishRoomCreated(r store.Room) {
 	defer h.mu.Unlock()
 	for roomID := range h.rooms {
 		h.sendLocked(roomID, Event{RoomCreated: &r})
+	}
+}
+
+// DeleteRoom tells every subscriber, in any room, that roomID is gone, and
+// closes the subscriptions to roomID itself. Call it after the room is
+// deleted from the store; a Subscribe racing with it must re-check the room
+// after registering (see rpc.Subscribe).
+func (h *Hub) DeleteRoom(roomID string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	ev := Event{RoomDeleted: &RoomDeleted{RoomID: roomID}}
+	for s := range h.rooms[roomID] {
+		select {
+		case s.c <- ev: // buffered events are still delivered before the close
+		default:
+		}
+		h.removeLocked(s)
+	}
+	// The room's subscribers are gone, so this only reaches the other rooms.
+	for id := range h.rooms {
+		h.sendLocked(id, ev)
 	}
 }
 

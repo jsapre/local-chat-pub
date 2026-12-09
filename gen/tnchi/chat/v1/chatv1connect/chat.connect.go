@@ -56,6 +56,8 @@ const (
 	// AdminServiceSetUserDisabledProcedure is the fully-qualified name of the AdminService's
 	// SetUserDisabled RPC.
 	AdminServiceSetUserDisabledProcedure = "/tnchi.chat.v1.AdminService/SetUserDisabled"
+	// AdminServiceDeleteRoomProcedure is the fully-qualified name of the AdminService's DeleteRoom RPC.
+	AdminServiceDeleteRoomProcedure = "/tnchi.chat.v1.AdminService/DeleteRoom"
 	// ChatServiceSendMessageProcedure is the fully-qualified name of the ChatService's SendMessage RPC.
 	ChatServiceSendMessageProcedure = "/tnchi.chat.v1.ChatService/SendMessage"
 	// ChatServiceListMessagesProcedure is the fully-qualified name of the ChatService's ListMessages
@@ -308,6 +310,9 @@ type AdminServiceClient interface {
 	// SetUserDisabled disables (and signs out) or re-enables a user. A disabled
 	// user can't join until re-enabled.
 	SetUserDisabled(context.Context, *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error)
+	// DeleteRoom deletes a room with its messages and files. Every subscriber
+	// gets room_deleted; streams watching that room end after it.
+	DeleteRoom(context.Context, *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error)
 }
 
 // NewAdminServiceClient constructs a client for the tnchi.chat.v1.AdminService service. By default,
@@ -339,6 +344,12 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(adminServiceMethods.ByName("SetUserDisabled")),
 			connect.WithClientOptions(opts...),
 		),
+		deleteRoom: connect.NewClient[v1.DeleteRoomRequest, v1.DeleteRoomResponse](
+			httpClient,
+			baseURL+AdminServiceDeleteRoomProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("DeleteRoom")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -347,6 +358,7 @@ type adminServiceClient struct {
 	listUsers       *connect.Client[v1.ListUsersRequest, v1.ListUsersResponse]
 	logoutUser      *connect.Client[v1.LogoutUserRequest, v1.LogoutUserResponse]
 	setUserDisabled *connect.Client[v1.SetUserDisabledRequest, v1.SetUserDisabledResponse]
+	deleteRoom      *connect.Client[v1.DeleteRoomRequest, v1.DeleteRoomResponse]
 }
 
 // ListUsers calls tnchi.chat.v1.AdminService.ListUsers.
@@ -364,6 +376,11 @@ func (c *adminServiceClient) SetUserDisabled(ctx context.Context, req *connect.R
 	return c.setUserDisabled.CallUnary(ctx, req)
 }
 
+// DeleteRoom calls tnchi.chat.v1.AdminService.DeleteRoom.
+func (c *adminServiceClient) DeleteRoom(ctx context.Context, req *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error) {
+	return c.deleteRoom.CallUnary(ctx, req)
+}
+
 // AdminServiceHandler is an implementation of the tnchi.chat.v1.AdminService service.
 type AdminServiceHandler interface {
 	// ListUsers returns users who are online now, plus every disabled user.
@@ -373,6 +390,9 @@ type AdminServiceHandler interface {
 	// SetUserDisabled disables (and signs out) or re-enables a user. A disabled
 	// user can't join until re-enabled.
 	SetUserDisabled(context.Context, *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error)
+	// DeleteRoom deletes a room with its messages and files. Every subscriber
+	// gets room_deleted; streams watching that room end after it.
+	DeleteRoom(context.Context, *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error)
 }
 
 // NewAdminServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -400,6 +420,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(adminServiceMethods.ByName("SetUserDisabled")),
 		connect.WithHandlerOptions(opts...),
 	)
+	adminServiceDeleteRoomHandler := connect.NewUnaryHandler(
+		AdminServiceDeleteRoomProcedure,
+		svc.DeleteRoom,
+		connect.WithSchema(adminServiceMethods.ByName("DeleteRoom")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/tnchi.chat.v1.AdminService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AdminServiceListUsersProcedure:
@@ -408,6 +434,8 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceLogoutUserHandler.ServeHTTP(w, r)
 		case AdminServiceSetUserDisabledProcedure:
 			adminServiceSetUserDisabledHandler.ServeHTTP(w, r)
+		case AdminServiceDeleteRoomProcedure:
+			adminServiceDeleteRoomHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -427,6 +455,10 @@ func (UnimplementedAdminServiceHandler) LogoutUser(context.Context, *connect.Req
 
 func (UnimplementedAdminServiceHandler) SetUserDisabled(context.Context, *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AdminService.SetUserDisabled is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) DeleteRoom(context.Context, *connect.Request[v1.DeleteRoomRequest]) (*connect.Response[v1.DeleteRoomResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AdminService.DeleteRoom is not implemented"))
 }
 
 // ChatServiceClient is a client for the tnchi.chat.v1.ChatService service.

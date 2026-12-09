@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { chatClient, errorMessage, isAbort, isUnauthenticated, uploadFile } from "../api.ts";
+import { adminClient, chatClient, errorMessage, isAbort, isNotFound, isUnauthenticated, uploadFile } from "../api.ts";
 import type { Message, Room, User } from "../gen/tnchi/chat/v1/chat_pb.ts";
 import { Composer } from "./Composer.tsx";
 import { MessageItem } from "./MessageItem.tsx";
@@ -19,17 +19,22 @@ type Props = {
   me: User;
   onBack: () => void;
   onRoomCreated: (r: Room) => void;
+  /** Another room was deleted: drop it from the list. */
+  onRoomRemoved: (roomId: string) => void;
+  /** This room was deleted (by `byMe`, or by some admin): leave it. */
+  onDeleted: (room: Room, byMe: boolean) => void;
   onError: (err: unknown) => void;
   onSignedOut: (reason: string) => void;
 };
 
-export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut }: Props) {
+export function RoomView({ room, me, onBack, onRoomCreated, onRoomRemoved, onDeleted, onError, onSignedOut }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [online, setOnline] = useState<User[]>([]);
   const [connected, setConnected] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [uploads, setUploads] = useState<{ name: string; progress: number }[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -51,7 +56,8 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut
               if (res.messages.length < PAGE) setHasMore(false);
             })
             .catch((err: unknown) => {
-              if (!isAbort(err)) onError(err);
+              // A deleted room also fails the stream, which handles it.
+              if (!isAbort(err) && !isNotFound(err)) onError(err);
             });
 
           for await (const res of stream) {
@@ -61,7 +67,14 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut
             if (ev.case === "message") setMessages((prev) => merge(prev, [ev.value]));
             else if (ev.case === "presence") setOnline(ev.value.users);
             else if (ev.case === "roomCreated") onRoomCreated(ev.value);
-            else if (ev.case === "signedOut") {
+            else if (ev.case === "roomDeleted") {
+              if (ev.value.roomId !== room.id) onRoomRemoved(ev.value.roomId);
+              else {
+                // An admin deleted this room; the server closes the stream.
+                onDeleted(room, false);
+                return;
+              }
+            } else if (ev.case === "signedOut") {
               // An admin ended our session; the server closes the stream.
               onSignedOut(ev.value.reason);
               return;
@@ -70,6 +83,8 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut
         } catch (err) {
           if (ctrl.signal.aborted || isAbort(err)) return;
           if (isUnauthenticated(err)) return onError(err);
+          // Deleted while we were disconnected (or before we opened it).
+          if (isNotFound(err)) return onDeleted(room, false);
         }
         setConnected(false);
         await new Promise((r) => setTimeout(r, delay));
@@ -78,7 +93,7 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut
     }
     void run();
     return () => ctrl.abort();
-  }, [room.id, onRoomCreated, onError, onSignedOut]);
+  }, [room, onRoomCreated, onRoomRemoved, onDeleted, onError, onSignedOut]);
 
   // Keep the view pinned to the newest message unless the user scrolled up.
   useLayoutEffect(() => {
@@ -115,6 +130,21 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut
     },
     [room.id],
   );
+
+  async function deleteRoom() {
+    if (!window.confirm(`Delete #${room.name} with all its messages and files? Everyone in it is moved out. This can't be undone.`)) return;
+    setDeleting(true);
+    setNotice(null);
+    try {
+      await adminClient.deleteRoom({ roomId: room.id });
+      onDeleted(room, true);
+    } catch (err) {
+      if (isNotFound(err)) return onDeleted(room, false);
+      if (isUnauthenticated(err)) return onError(err);
+      setNotice(errorMessage(err));
+      setDeleting(false);
+    }
+  }
 
   const sendFiles = useCallback(
     async (files: File[]) => {
@@ -155,6 +185,11 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut
               : "reconnecting…"}
           </span>
         </div>
+        {me.isAdmin && (
+          <button className="head-action danger" onClick={() => void deleteRoom()} disabled={deleting}>
+            Delete
+          </button>
+        )}
       </header>
 
       <div className="messages" ref={scroller} onScroll={onScroll}>

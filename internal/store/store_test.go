@@ -143,3 +143,75 @@ func TestMessagesAndFiles(t *testing.T) {
 		t.Fatalf("GetFile = %+v, %v", got, err)
 	}
 }
+
+func TestDeleteRoom(t *testing.T) {
+	s := openTest(t)
+	ctx := context.Background()
+	u, _ := s.CreateUser(ctx, "dave")
+	gone, _ := s.CreateRoom(ctx, "gone", u.ID)
+	kept, _ := s.CreateRoom(ctx, "kept", u.ID)
+
+	var goneFile File
+	for i, r := range []Room{gone, gone, kept} {
+		sha := []string{"aa", "aa", "bb"}[i]
+		f, err := s.CreateFile(ctx, File{RoomID: r.ID, UploaderID: u.ID, Name: "f", Size: 1, MIMEType: "text/plain", SHA256: sha})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.CreateMessage(ctx, NewMessage{RoomID: r.ID, AuthorID: u.ID, FileID: f.ID}); err != nil {
+			t.Fatal(err)
+		}
+		if r.ID == gone.ID {
+			goneFile = f
+		}
+	}
+
+	shas, err := s.DeleteRoom(ctx, gone.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(shas) != 1 || shas[0] != "aa" {
+		t.Fatalf("DeleteRoom shas = %v, want [aa]", shas)
+	}
+	if _, err := s.GetRoom(ctx, gone.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("GetRoom after delete: %v", err)
+	}
+	if _, err := s.GetFile(ctx, goneFile.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("GetFile after delete: %v", err)
+	}
+	if msgs, err := s.ListMessages(ctx, gone.ID, 0, 50); err != nil || len(msgs) != 0 {
+		t.Fatalf("messages after delete = %v, %v", msgs, err)
+	}
+	rooms, err := s.ListRooms(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rooms {
+		if r.ID == gone.ID {
+			t.Fatal("deleted room still listed")
+		}
+	}
+	if msgs, _ := s.ListMessages(ctx, kept.ID, 0, 50); len(msgs) != 1 {
+		t.Fatalf("other room lost messages: %v", msgs)
+	}
+	for sha, want := range map[string]bool{"aa": false, "bb": true} {
+		if got, err := s.BlobInUse(ctx, sha); err != nil || got != want {
+			t.Errorf("BlobInUse(%s) = %v, %v; want %v", sha, got, err, want)
+		}
+	}
+
+	// Writes that checked the room before it was deleted.
+	if _, err := s.CreateMessage(ctx, NewMessage{RoomID: gone.ID, AuthorID: u.ID, Text: "late"}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("CreateMessage in deleted room: %v", err)
+	}
+	if _, err := s.CreateFile(ctx, File{RoomID: gone.ID, UploaderID: u.ID, Name: "f", SHA256: "cc"}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("CreateFile in deleted room: %v", err)
+	}
+	if _, err := s.DeleteRoom(ctx, gone.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("second DeleteRoom: %v", err)
+	}
+	// The name is free again.
+	if _, err := s.CreateRoom(ctx, "GONE", u.ID); err != nil {
+		t.Errorf("recreate deleted room name: %v", err)
+	}
+}

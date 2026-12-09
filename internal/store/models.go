@@ -193,8 +193,12 @@ func (s *Store) CreateSession(ctx context.Context, tokenHash, userID string, exp
 }
 
 // requireInserted turns an INSERT … SELECT … WHERE <user enabled> that
-// inserted nothing into ErrUserDisabled.
+// inserted nothing into ErrUserDisabled, and a missing room (deleted after
+// the caller checked it) into ErrNotFound.
 func requireInserted(res sql.Result, err error, op string) error {
+	if isForeignKeyViolation(err) {
+		return ErrNotFound
+	}
 	if err != nil {
 		return fmt.Errorf("%s: %w", op, err)
 	}
@@ -283,10 +287,62 @@ func (s *Store) ListRooms(ctx context.Context) ([]Room, error) {
 	return out, rows.Err()
 }
 
+// DeleteRoom deletes a room; its messages and files go with it (ON DELETE
+// CASCADE). It returns the SHA-256 of every blob the room's files used, so
+// the caller can remove the ones nothing references any more (see
+// BlobInUse). A missing room is ErrNotFound.
+func (s *Store) DeleteRoom(ctx context.Context, id string) ([]string, error) {
+	var shas []string
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		rows, err := tx.QueryContext(ctx, `SELECT DISTINCT sha256 FROM files WHERE room_id = ?`, id)
+		if err != nil {
+			return fmt.Errorf("list room files: %w", err)
+		}
+		for rows.Next() {
+			var sha string
+			if err := rows.Scan(&sha); err != nil {
+				rows.Close()
+				return fmt.Errorf("scan room file: %w", err)
+			}
+			shas = append(shas, sha)
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return fmt.Errorf("list room files: %w", err)
+		}
+		res, err := tx.ExecContext(ctx, `DELETE FROM rooms WHERE id = ?`, id)
+		if err != nil {
+			return fmt.Errorf("delete room: %w", err)
+		}
+		if n, err := res.RowsAffected(); err != nil {
+			return fmt.Errorf("delete room: %w", err)
+		} else if n == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return shas, nil
+}
+
 // ---------- files ----------
 
+// BlobInUse reports whether any file record still points at the blob with
+// this SHA-256. It reads through the writer so it sees the latest commits.
+func (s *Store) BlobInUse(ctx context.Context, sha string) (bool, error) {
+	var n int
+	err := s.w.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM files WHERE sha256 = ?)`, sha).Scan(&n)
+	if err != nil {
+		return false, fmt.Errorf("blob in use: %w", err)
+	}
+	return n == 1, nil
+}
+
 // CreateFile records metadata for a stored blob. ID and CreatedAt are
-// assigned. A disabled uploader gets ErrUserDisabled.
+// assigned. A disabled uploader gets ErrUserDisabled; a deleted room gets
+// ErrNotFound.
 func (s *Store) CreateFile(ctx context.Context, f File) (File, error) {
 	f.ID = ids.New()
 	f.CreatedAt = nowMs()
@@ -327,7 +383,7 @@ type NewMessage struct {
 }
 
 // CreateMessage inserts a message and returns it fully hydrated. A disabled
-// author gets ErrUserDisabled.
+// author gets ErrUserDisabled; a deleted room (or file) gets ErrNotFound.
 func (s *Store) CreateMessage(ctx context.Context, nm NewMessage) (Message, error) {
 	id := ids.New()
 	var fileID any

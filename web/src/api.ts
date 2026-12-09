@@ -14,6 +14,10 @@ export function isUnauthenticated(err: unknown): boolean {
   return ConnectError.from(err).code === Code.Unauthenticated;
 }
 
+export function isNotFound(err: unknown): boolean {
+  return ConnectError.from(err).code === Code.NotFound;
+}
+
 export function isAbort(err: unknown): boolean {
   return ConnectError.from(err).code === Code.Canceled;
 }
