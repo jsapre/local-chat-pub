@@ -20,9 +20,10 @@ type Props = {
   onBack: () => void;
   onRoomCreated: (r: Room) => void;
   onError: (err: unknown) => void;
+  onSignedOut: (reason: string) => void;
 };
 
-export function RoomView({ room, me, onBack, onRoomCreated, onError }: Props) {
+export function RoomView({ room, me, onBack, onRoomCreated, onError, onSignedOut }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [online, setOnline] = useState<User[]>([]);
   const [connected, setConnected] = useState(false);
@@ -60,6 +61,11 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError }: Props) {
             if (ev.case === "message") setMessages((prev) => merge(prev, [ev.value]));
             else if (ev.case === "presence") setOnline(ev.value.users);
             else if (ev.case === "roomCreated") onRoomCreated(ev.value);
+            else if (ev.case === "signedOut") {
+              // An admin ended our session; the server closes the stream.
+              onSignedOut(ev.value.reason);
+              return;
+            }
           }
         } catch (err) {
           if (ctrl.signal.aborted || isAbort(err)) return;
@@ -72,7 +78,7 @@ export function RoomView({ room, me, onBack, onRoomCreated, onError }: Props) {
     }
     void run();
     return () => ctrl.abort();
-  }, [room.id, onRoomCreated, onError]);
+  }, [room.id, onRoomCreated, onError, onSignedOut]);
 
   // Keep the view pinned to the newest message unless the user scrolled up.
   useLayoutEffect(() => {

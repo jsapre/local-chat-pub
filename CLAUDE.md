@@ -12,7 +12,7 @@ Module: `tnchi.com/local-chat` · Go 1.27 · Node 26 for the UI build only.
 | `make web` | `npm ci && npm run build` in `web/`, writing `web/dist/` |
 | `make build` | `make web`, then build `bin/tnchi-chat` for the host |
 | `make release` | Cross-compile the whole platform matrix into `dist/` |
-| `make dev` | Run the Go server on `:8443` (PIN `0000-0000-0000`, debug logs) and the Vite dev server with a proxy to it |
+| `make dev` | Run the Go server on `:8443` (PIN `0000-0000-0000`, admin PIN `9999-9999-9999`, debug logs) and the Vite dev server with a proxy to it |
 | `make test` | `go vet ./...`, `go test -race ./...`, `npm run typecheck` in `web/` |
 | `make lint` | `gofmt -l`, `go vet`, and eslint in `web/` |
 
@@ -38,6 +38,7 @@ browser ──HTTPS (h2/h1.1)──▶ net/http server (one listener, :8443)
   - `-addr` (default `:8443`)
   - `-data-dir` (default `./tnchi-data`)
   - `-pin` (a random 12-digit PIN, shown as `1234-5678-9012`, if empty; if set, at least 6 characters, with a warning under 10; spaces and dashes are ignored)
+  - `-admin-pin` (a random 12-digit PIN if empty; if set, at least 10 characters and different from `-pin`; never rotated)
   - `-max-upload` (MB, default 100)
   - `-http-redirect` (e.g. `:8080`, off by default)
   - `-v` (debug logging, one line per request)
@@ -72,6 +73,7 @@ browser ──HTTPS (h2/h1.1)──▶ net/http server (one listener, :8443)
   - "Embedded database" means the engine and the schema are compiled into the binary. The data file itself is `<data-dir>/chat.db`, because a binary cannot write into itself.
 - `internal/chat` is the in-memory hub.
   - Each room has a set of subscribers, and each subscriber gets a buffered channel. A subscriber whose buffer is full is dropped, so one slow client can't block a room.
+  - `Online()` lists distinct subscribed users across rooms. `SignOut(userID, reason)` sends a `SignedOut` event to every subscription of that user and closes them. `EndSession(tokenHash, reason)` does the same for one session's subscriptions: `rpc.Subscribe` registers with `SubscribeSession`, using the hash that the auth interceptor puts on the context (`auth.SessionFrom`).
   - Subscriptions are removed when their `context.Context` is cancelled.
   - The flow is: persist to the store first, then publish.
 - `internal/auth` handles the join PIN and sessions.
@@ -83,19 +85,26 @@ browser ──HTTPS (h2/h1.1)──▶ net/http server (one listener, :8443)
     - Don't add a shared per-/64 *rate* bucket: one device could drain it and lock out every IPv6 user.
   - **One-time rotation, operator PINs only.** `RotateOnceUnderAttack` applies only to an operator-chosen `-pin`. After 30 wrong PINs within 10 minutes, it replaces the PIN with a generated one, once. `main` prints the new PIN to stdout (the hook runs under the lock) and logs only that it happened. Existing sessions are unaffected.
     - Generated PINs never rotate. Rotation adds nothing against a random PIN and would let anyone on the LAN keep newcomers from joining.
+  - **Admin PIN and identities.** `checkPIN` compares the input with both the join PIN and the admin PIN in constant time.
+    - A nickname is a persistent user (unique index, `COLLATE NOCASE`). `store.UserForJoin` gets or creates it in one writer transaction.
+    - Join refuses a user whose `is_admin` doesn't match the PIN used (`ErrNicknameTaken`). This is what keeps the join PIN from ever reaching an admin account; don't relax it. It also refuses disabled users (`ErrDisabled`), and these checks run only after a valid PIN.
+    - `UserBySession` ignores sessions of disabled users. `CreateSession`, `CreateMessage` and `CreateFile` insert with `… SELECT … FROM users WHERE id = ? AND disabled = 0` and return `store.ErrUserDisabled` otherwise. A join, message or hours-long upload that authenticated just before a disable therefore can't land after it. Keep this guard on any new write made for a user.
   - A successful join creates a random 32-byte session token (stored hashed in SQLite). It is sent as a cookie with `HttpOnly; Secure; SameSite=Strict; Path=/`.
-  - It provides a Connect interceptor for RPCs and `net/http` middleware for `/files`.
+  - It provides a Connect interceptor for RPCs and `net/http` middleware for `/files`. The interceptor returns `PermissionDenied` for any `AdminService` procedure unless the session user is an admin. Handlers re-check with `currentAdmin`.
 - `internal/rpc` holds the Connect handler implementations for the generated service interfaces. Handlers stay thin: they validate input, call store/hub, and map errors to `connect.Code*`.
 - `internal/files` serves uploads and downloads as plain `net/http` handlers, not RPC, so large files stream. Routes: `POST /files/upload/{roomID}` (one multipart `file` part; creates and publishes a chat message) and `GET /files/{fileID}`. Rooms are open to every joined user, so a valid session is the access check.
   - Uploads read multipart with `MultipartReader` inside `http.MaxBytesReader`. Each file is hashed while it is written and stored at `<data-dir>/files/<sha256>`. Metadata (name, size, MIME, uploader, room) goes in SQLite. A message then references the file id.
   - Downloads use `http.ServeContent` with `Content-Disposition: attachment`, a sanitized filename and `X-Content-Type-Options: nosniff`.
 - `proto/tnchi/chat/v1/*.proto` is the API contract. It defines:
-  - `AuthService.{Join, Me}`. `Join` is the only RPC callable without a session. `Me` tells the UI whether its cookie is still valid.
+  - `AuthService.{Join, Me, Logout}`. `Join` is the only RPC callable without a session. `Me` tells the UI whether its cookie is still valid. `Logout` deletes only the calling session, closes that session's live streams (`hub.EndSession`), and returns a `Max-Age=0` cookie. It's how a device switches, e.g. to an admin sign-in.
   - `RoomService.{CreateRoom, ListRooms}`
-  - `ChatService.{SendMessage, ListMessages, Subscribe}`, where `Subscribe` is a server stream used for live messages and presence.
+  - `ChatService.{SendMessage, ListMessages, Subscribe}`, where `Subscribe` is a server stream used for live messages, presence and admin sign-outs (`signed_out`, after which the stream ends). `Subscribe` re-checks the session after registering with the hub, closing the race with a concurrent admin sign-out.
+  - `AdminService.{ListUsers, LogoutUser, SetUserDisabled}`, for admins only. Admins can't target themselves or other admins. Disabling deletes the user's sessions in the same transaction, then calls `hub.SignOut`.
 - `gen/` (Go) and `web/src/gen/` (TS) hold **generated** code. It is committed, and you never edit it by hand. Change the `.proto` and run `make gen`.
 - `web/` is a Vite + React + TypeScript (`strict`) app. `web/embed.go` (`package web`) exposes `//go:embed all:dist`.
   - It is mobile-first and responsive, and works on iOS Safari and Android Chrome.
+  - `.layout` is `position: fixed` and sized from the visual viewport (`web/src/viewport.ts` sets `--app-height`/`--app-top` and the `vv` class on `<html>`), so the iOS keyboard can't hide the composer. Android gets the same through `interactive-widget=resizes-content` in `index.html`.
+  - Flex children that hold text inputs need `min-width: 0`. With `field-sizing: content`, the composer's automatic minimum width is its text width, which pushed Send off screen.
   - No CDN fonts or scripts, because the LAN may be offline. Bundle everything.
   - The RPC client comes from `createConnectTransport({ baseUrl: location.origin })` using `@connectrpc/connect-web` (see `web/src/api.ts`).
   - protobuf-es maps `int64` to **`bigint`** (`createdAtMs`, `size`, `beforeMs`). Convert with `Number()` only for display and arithmetic. `[jstype = JS_NUMBER]` is ignored by protoc-gen-es, so don't add it.
@@ -148,7 +157,7 @@ Frontend dev dependencies: `vite`, `@vitejs/plugin-react`, `typescript`, `@types
 
 ## Security rules
 
-- Never log the PIN, session tokens or private keys. Create key and data files with mode `0600` and directories with `0700`.
+- Never log the PIN, the admin PIN, session tokens or private keys. Create key and data files with mode `0600` and directories with `0700`.
 - Never set `InsecureSkipVerify` or weaken TLS in server code. (Test clients may trust the generated CA explicitly.)
 - Cap request bodies and upload sizes. Rate-limit joins. Use parameterized SQL only.
 - Downloads are always `attachment` with `nosniff`. User filenames are never used as filesystem paths.

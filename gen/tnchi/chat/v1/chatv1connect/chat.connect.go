@@ -25,6 +25,8 @@ const (
 	AuthServiceName = "tnchi.chat.v1.AuthService"
 	// RoomServiceName is the fully-qualified name of the RoomService service.
 	RoomServiceName = "tnchi.chat.v1.RoomService"
+	// AdminServiceName is the fully-qualified name of the AdminService service.
+	AdminServiceName = "tnchi.chat.v1.AdminService"
 	// ChatServiceName is the fully-qualified name of the ChatService service.
 	ChatServiceName = "tnchi.chat.v1.ChatService"
 )
@@ -41,10 +43,19 @@ const (
 	AuthServiceJoinProcedure = "/tnchi.chat.v1.AuthService/Join"
 	// AuthServiceMeProcedure is the fully-qualified name of the AuthService's Me RPC.
 	AuthServiceMeProcedure = "/tnchi.chat.v1.AuthService/Me"
+	// AuthServiceLogoutProcedure is the fully-qualified name of the AuthService's Logout RPC.
+	AuthServiceLogoutProcedure = "/tnchi.chat.v1.AuthService/Logout"
 	// RoomServiceCreateRoomProcedure is the fully-qualified name of the RoomService's CreateRoom RPC.
 	RoomServiceCreateRoomProcedure = "/tnchi.chat.v1.RoomService/CreateRoom"
 	// RoomServiceListRoomsProcedure is the fully-qualified name of the RoomService's ListRooms RPC.
 	RoomServiceListRoomsProcedure = "/tnchi.chat.v1.RoomService/ListRooms"
+	// AdminServiceListUsersProcedure is the fully-qualified name of the AdminService's ListUsers RPC.
+	AdminServiceListUsersProcedure = "/tnchi.chat.v1.AdminService/ListUsers"
+	// AdminServiceLogoutUserProcedure is the fully-qualified name of the AdminService's LogoutUser RPC.
+	AdminServiceLogoutUserProcedure = "/tnchi.chat.v1.AdminService/LogoutUser"
+	// AdminServiceSetUserDisabledProcedure is the fully-qualified name of the AdminService's
+	// SetUserDisabled RPC.
+	AdminServiceSetUserDisabledProcedure = "/tnchi.chat.v1.AdminService/SetUserDisabled"
 	// ChatServiceSendMessageProcedure is the fully-qualified name of the ChatService's SendMessage RPC.
 	ChatServiceSendMessageProcedure = "/tnchi.chat.v1.ChatService/SendMessage"
 	// ChatServiceListMessagesProcedure is the fully-qualified name of the ChatService's ListMessages
@@ -57,10 +68,16 @@ const (
 // AuthServiceClient is a client for the tnchi.chat.v1.AuthService service.
 type AuthServiceClient interface {
 	// Join exchanges the server PIN and a nickname for a session cookie.
-	// The only RPC callable without a session.
+	// The only RPC callable without a session. A nickname is a persistent
+	// identity: joining again with it signs in as the same user, unless an admin
+	// has disabled that user (PermissionDenied). Joining with the admin PIN
+	// signs in as an admin user; admin nicknames can't be used with the
+	// regular PIN, and regular nicknames can't be used with the admin PIN.
 	Join(context.Context, *connect.Request[v1.JoinRequest]) (*connect.Response[v1.JoinResponse], error)
 	// Me returns the current session's user, or Unauthenticated.
 	Me(context.Context, *connect.Request[v1.MeRequest]) (*connect.Response[v1.MeResponse], error)
+	// Logout ends the calling session (this device only) and clears its cookie.
+	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 }
 
 // NewAuthServiceClient constructs a client for the tnchi.chat.v1.AuthService service. By default,
@@ -86,13 +103,20 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("Me")),
 			connect.WithClientOptions(opts...),
 		),
+		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
+			httpClient,
+			baseURL+AuthServiceLogoutProcedure,
+			connect.WithSchema(authServiceMethods.ByName("Logout")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // authServiceClient implements AuthServiceClient.
 type authServiceClient struct {
-	join *connect.Client[v1.JoinRequest, v1.JoinResponse]
-	me   *connect.Client[v1.MeRequest, v1.MeResponse]
+	join   *connect.Client[v1.JoinRequest, v1.JoinResponse]
+	me     *connect.Client[v1.MeRequest, v1.MeResponse]
+	logout *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
 }
 
 // Join calls tnchi.chat.v1.AuthService.Join.
@@ -105,13 +129,24 @@ func (c *authServiceClient) Me(ctx context.Context, req *connect.Request[v1.MeRe
 	return c.me.CallUnary(ctx, req)
 }
 
+// Logout calls tnchi.chat.v1.AuthService.Logout.
+func (c *authServiceClient) Logout(ctx context.Context, req *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
+	return c.logout.CallUnary(ctx, req)
+}
+
 // AuthServiceHandler is an implementation of the tnchi.chat.v1.AuthService service.
 type AuthServiceHandler interface {
 	// Join exchanges the server PIN and a nickname for a session cookie.
-	// The only RPC callable without a session.
+	// The only RPC callable without a session. A nickname is a persistent
+	// identity: joining again with it signs in as the same user, unless an admin
+	// has disabled that user (PermissionDenied). Joining with the admin PIN
+	// signs in as an admin user; admin nicknames can't be used with the
+	// regular PIN, and regular nicknames can't be used with the admin PIN.
 	Join(context.Context, *connect.Request[v1.JoinRequest]) (*connect.Response[v1.JoinResponse], error)
 	// Me returns the current session's user, or Unauthenticated.
 	Me(context.Context, *connect.Request[v1.MeRequest]) (*connect.Response[v1.MeResponse], error)
+	// Logout ends the calling session (this device only) and clears its cookie.
+	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 }
 
 // NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -133,12 +168,20 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(authServiceMethods.ByName("Me")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authServiceLogoutHandler := connect.NewUnaryHandler(
+		AuthServiceLogoutProcedure,
+		svc.Logout,
+		connect.WithSchema(authServiceMethods.ByName("Logout")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/tnchi.chat.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AuthServiceJoinProcedure:
 			authServiceJoinHandler.ServeHTTP(w, r)
 		case AuthServiceMeProcedure:
 			authServiceMeHandler.ServeHTTP(w, r)
+		case AuthServiceLogoutProcedure:
+			authServiceLogoutHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -154,6 +197,10 @@ func (UnimplementedAuthServiceHandler) Join(context.Context, *connect.Request[v1
 
 func (UnimplementedAuthServiceHandler) Me(context.Context, *connect.Request[v1.MeRequest]) (*connect.Response[v1.MeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AuthService.Me is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AuthService.Logout is not implemented"))
 }
 
 // RoomServiceClient is a client for the tnchi.chat.v1.RoomService service.
@@ -250,6 +297,136 @@ func (UnimplementedRoomServiceHandler) CreateRoom(context.Context, *connect.Requ
 
 func (UnimplementedRoomServiceHandler) ListRooms(context.Context, *connect.Request[v1.ListRoomsRequest]) (*connect.Response[v1.ListRoomsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.RoomService.ListRooms is not implemented"))
+}
+
+// AdminServiceClient is a client for the tnchi.chat.v1.AdminService service.
+type AdminServiceClient interface {
+	// ListUsers returns users who are online now, plus every disabled user.
+	ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
+	// LogoutUser ends all of a user's sessions and live streams. They can join again.
+	LogoutUser(context.Context, *connect.Request[v1.LogoutUserRequest]) (*connect.Response[v1.LogoutUserResponse], error)
+	// SetUserDisabled disables (and signs out) or re-enables a user. A disabled
+	// user can't join until re-enabled.
+	SetUserDisabled(context.Context, *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error)
+}
+
+// NewAdminServiceClient constructs a client for the tnchi.chat.v1.AdminService service. By default,
+// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
+// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
+// or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AdminServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	adminServiceMethods := v1.File_tnchi_chat_v1_chat_proto.Services().ByName("AdminService").Methods()
+	return &adminServiceClient{
+		listUsers: connect.NewClient[v1.ListUsersRequest, v1.ListUsersResponse](
+			httpClient,
+			baseURL+AdminServiceListUsersProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("ListUsers")),
+			connect.WithClientOptions(opts...),
+		),
+		logoutUser: connect.NewClient[v1.LogoutUserRequest, v1.LogoutUserResponse](
+			httpClient,
+			baseURL+AdminServiceLogoutUserProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("LogoutUser")),
+			connect.WithClientOptions(opts...),
+		),
+		setUserDisabled: connect.NewClient[v1.SetUserDisabledRequest, v1.SetUserDisabledResponse](
+			httpClient,
+			baseURL+AdminServiceSetUserDisabledProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("SetUserDisabled")),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// adminServiceClient implements AdminServiceClient.
+type adminServiceClient struct {
+	listUsers       *connect.Client[v1.ListUsersRequest, v1.ListUsersResponse]
+	logoutUser      *connect.Client[v1.LogoutUserRequest, v1.LogoutUserResponse]
+	setUserDisabled *connect.Client[v1.SetUserDisabledRequest, v1.SetUserDisabledResponse]
+}
+
+// ListUsers calls tnchi.chat.v1.AdminService.ListUsers.
+func (c *adminServiceClient) ListUsers(ctx context.Context, req *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error) {
+	return c.listUsers.CallUnary(ctx, req)
+}
+
+// LogoutUser calls tnchi.chat.v1.AdminService.LogoutUser.
+func (c *adminServiceClient) LogoutUser(ctx context.Context, req *connect.Request[v1.LogoutUserRequest]) (*connect.Response[v1.LogoutUserResponse], error) {
+	return c.logoutUser.CallUnary(ctx, req)
+}
+
+// SetUserDisabled calls tnchi.chat.v1.AdminService.SetUserDisabled.
+func (c *adminServiceClient) SetUserDisabled(ctx context.Context, req *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error) {
+	return c.setUserDisabled.CallUnary(ctx, req)
+}
+
+// AdminServiceHandler is an implementation of the tnchi.chat.v1.AdminService service.
+type AdminServiceHandler interface {
+	// ListUsers returns users who are online now, plus every disabled user.
+	ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
+	// LogoutUser ends all of a user's sessions and live streams. They can join again.
+	LogoutUser(context.Context, *connect.Request[v1.LogoutUserRequest]) (*connect.Response[v1.LogoutUserResponse], error)
+	// SetUserDisabled disables (and signs out) or re-enables a user. A disabled
+	// user can't join until re-enabled.
+	SetUserDisabled(context.Context, *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error)
+}
+
+// NewAdminServiceHandler builds an HTTP handler from the service implementation. It returns the
+// path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	adminServiceMethods := v1.File_tnchi_chat_v1_chat_proto.Services().ByName("AdminService").Methods()
+	adminServiceListUsersHandler := connect.NewUnaryHandler(
+		AdminServiceListUsersProcedure,
+		svc.ListUsers,
+		connect.WithSchema(adminServiceMethods.ByName("ListUsers")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceLogoutUserHandler := connect.NewUnaryHandler(
+		AdminServiceLogoutUserProcedure,
+		svc.LogoutUser,
+		connect.WithSchema(adminServiceMethods.ByName("LogoutUser")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceSetUserDisabledHandler := connect.NewUnaryHandler(
+		AdminServiceSetUserDisabledProcedure,
+		svc.SetUserDisabled,
+		connect.WithSchema(adminServiceMethods.ByName("SetUserDisabled")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/tnchi.chat.v1.AdminService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case AdminServiceListUsersProcedure:
+			adminServiceListUsersHandler.ServeHTTP(w, r)
+		case AdminServiceLogoutUserProcedure:
+			adminServiceLogoutUserHandler.ServeHTTP(w, r)
+		case AdminServiceSetUserDisabledProcedure:
+			adminServiceSetUserDisabledHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedAdminServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedAdminServiceHandler struct{}
+
+func (UnimplementedAdminServiceHandler) ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AdminService.ListUsers is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) LogoutUser(context.Context, *connect.Request[v1.LogoutUserRequest]) (*connect.Response[v1.LogoutUserResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AdminService.LogoutUser is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) SetUserDisabled(context.Context, *connect.Request[v1.SetUserDisabledRequest]) (*connect.Response[v1.SetUserDisabledResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("tnchi.chat.v1.AdminService.SetUserDisabled is not implemented"))
 }
 
 // ChatServiceClient is a client for the tnchi.chat.v1.ChatService service.

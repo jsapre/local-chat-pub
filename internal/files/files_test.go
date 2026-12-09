@@ -54,7 +54,7 @@ func setup(t *testing.T, maxBytes int64) env {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { st.Close() })
-	a := auth.New("1", st)
+	a := auth.New("1", "", st)
 	_, cookie, err := a.Join(ctx, "1", "u", "ip")
 	if err != nil {
 		t.Fatal(err)

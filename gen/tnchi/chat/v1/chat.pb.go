@@ -22,9 +22,11 @@ const (
 )
 
 type User struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Nickname      string                 `protobuf:"bytes,2,opt,name=nickname,proto3" json:"nickname,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Nickname string                 `protobuf:"bytes,2,opt,name=nickname,proto3" json:"nickname,omitempty"`
+	// Set for users who joined with the admin PIN.
+	IsAdmin       bool `protobuf:"varint,3,opt,name=is_admin,json=isAdmin,proto3" json:"is_admin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -71,6 +73,13 @@ func (x *User) GetNickname() string {
 		return x.Nickname
 	}
 	return ""
+}
+
+func (x *User) GetIsAdmin() bool {
+	if x != nil {
+		return x.IsAdmin
+	}
+	return false
 }
 
 type Room struct {
@@ -462,6 +471,78 @@ func (x *MeResponse) GetUser() *User {
 	return nil
 }
 
+type LogoutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutRequest) Reset() {
+	*x = LogoutRequest{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutRequest) ProtoMessage() {}
+
+func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutRequest.ProtoReflect.Descriptor instead.
+func (*LogoutRequest) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{8}
+}
+
+type LogoutResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutResponse) Reset() {
+	*x = LogoutResponse{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutResponse) ProtoMessage() {}
+
+func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutResponse.ProtoReflect.Descriptor instead.
+func (*LogoutResponse) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{9}
+}
+
 type CreateRoomRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -471,7 +552,7 @@ type CreateRoomRequest struct {
 
 func (x *CreateRoomRequest) Reset() {
 	*x = CreateRoomRequest{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[8]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -483,7 +564,7 @@ func (x *CreateRoomRequest) String() string {
 func (*CreateRoomRequest) ProtoMessage() {}
 
 func (x *CreateRoomRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[8]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -496,7 +577,7 @@ func (x *CreateRoomRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoomRequest.ProtoReflect.Descriptor instead.
 func (*CreateRoomRequest) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{8}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateRoomRequest) GetName() string {
@@ -515,7 +596,7 @@ type CreateRoomResponse struct {
 
 func (x *CreateRoomResponse) Reset() {
 	*x = CreateRoomResponse{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[9]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -527,7 +608,7 @@ func (x *CreateRoomResponse) String() string {
 func (*CreateRoomResponse) ProtoMessage() {}
 
 func (x *CreateRoomResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[9]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -540,7 +621,7 @@ func (x *CreateRoomResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoomResponse.ProtoReflect.Descriptor instead.
 func (*CreateRoomResponse) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{9}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CreateRoomResponse) GetRoom() *Room {
@@ -558,7 +639,7 @@ type ListRoomsRequest struct {
 
 func (x *ListRoomsRequest) Reset() {
 	*x = ListRoomsRequest{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[10]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -570,7 +651,7 @@ func (x *ListRoomsRequest) String() string {
 func (*ListRoomsRequest) ProtoMessage() {}
 
 func (x *ListRoomsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[10]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -583,7 +664,7 @@ func (x *ListRoomsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoomsRequest.ProtoReflect.Descriptor instead.
 func (*ListRoomsRequest) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{10}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{12}
 }
 
 type ListRoomsResponse struct {
@@ -595,7 +676,7 @@ type ListRoomsResponse struct {
 
 func (x *ListRoomsResponse) Reset() {
 	*x = ListRoomsResponse{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[11]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -607,7 +688,7 @@ func (x *ListRoomsResponse) String() string {
 func (*ListRoomsResponse) ProtoMessage() {}
 
 func (x *ListRoomsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[11]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -620,7 +701,7 @@ func (x *ListRoomsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoomsResponse.ProtoReflect.Descriptor instead.
 func (*ListRoomsResponse) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{11}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListRoomsResponse) GetRooms() []*Room {
@@ -628,6 +709,316 @@ func (x *ListRoomsResponse) GetRooms() []*Room {
 		return x.Rooms
 	}
 	return nil
+}
+
+type UserStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	User  *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	// Subscribed to at least one room right now.
+	Online        bool `protobuf:"varint,2,opt,name=online,proto3" json:"online,omitempty"`
+	Disabled      bool `protobuf:"varint,3,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserStatus) Reset() {
+	*x = UserStatus{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserStatus) ProtoMessage() {}
+
+func (x *UserStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserStatus.ProtoReflect.Descriptor instead.
+func (*UserStatus) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *UserStatus) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+func (x *UserStatus) GetOnline() bool {
+	if x != nil {
+		return x.Online
+	}
+	return false
+}
+
+func (x *UserStatus) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+type ListUsersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUsersRequest) Reset() {
+	*x = ListUsersRequest{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUsersRequest) ProtoMessage() {}
+
+func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
+func (*ListUsersRequest) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{15}
+}
+
+type ListUsersResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Sorted by nickname.
+	Users         []*UserStatus `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUsersResponse) Reset() {
+	*x = ListUsersResponse{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUsersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUsersResponse) ProtoMessage() {}
+
+func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUsersResponse.ProtoReflect.Descriptor instead.
+func (*ListUsersResponse) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ListUsersResponse) GetUsers() []*UserStatus {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
+type LogoutUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutUserRequest) Reset() {
+	*x = LogoutUserRequest{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutUserRequest) ProtoMessage() {}
+
+func (x *LogoutUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutUserRequest.ProtoReflect.Descriptor instead.
+func (*LogoutUserRequest) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *LogoutUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type LogoutUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutUserResponse) Reset() {
+	*x = LogoutUserResponse{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutUserResponse) ProtoMessage() {}
+
+func (x *LogoutUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutUserResponse.ProtoReflect.Descriptor instead.
+func (*LogoutUserResponse) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{18}
+}
+
+type SetUserDisabledRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Disabled      bool                   `protobuf:"varint,2,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUserDisabledRequest) Reset() {
+	*x = SetUserDisabledRequest{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUserDisabledRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUserDisabledRequest) ProtoMessage() {}
+
+func (x *SetUserDisabledRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUserDisabledRequest.ProtoReflect.Descriptor instead.
+func (*SetUserDisabledRequest) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SetUserDisabledRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SetUserDisabledRequest) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+type SetUserDisabledResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUserDisabledResponse) Reset() {
+	*x = SetUserDisabledResponse{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUserDisabledResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUserDisabledResponse) ProtoMessage() {}
+
+func (x *SetUserDisabledResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUserDisabledResponse.ProtoReflect.Descriptor instead.
+func (*SetUserDisabledResponse) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{20}
 }
 
 type SendMessageRequest struct {
@@ -640,7 +1031,7 @@ type SendMessageRequest struct {
 
 func (x *SendMessageRequest) Reset() {
 	*x = SendMessageRequest{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[12]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -652,7 +1043,7 @@ func (x *SendMessageRequest) String() string {
 func (*SendMessageRequest) ProtoMessage() {}
 
 func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[12]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -665,7 +1056,7 @@ func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageRequest.ProtoReflect.Descriptor instead.
 func (*SendMessageRequest) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{12}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SendMessageRequest) GetRoomId() string {
@@ -691,7 +1082,7 @@ type SendMessageResponse struct {
 
 func (x *SendMessageResponse) Reset() {
 	*x = SendMessageResponse{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[13]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +1094,7 @@ func (x *SendMessageResponse) String() string {
 func (*SendMessageResponse) ProtoMessage() {}
 
 func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[13]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +1107,7 @@ func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageResponse.ProtoReflect.Descriptor instead.
 func (*SendMessageResponse) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{13}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SendMessageResponse) GetMessage() *Message {
@@ -739,7 +1130,7 @@ type ListMessagesRequest struct {
 
 func (x *ListMessagesRequest) Reset() {
 	*x = ListMessagesRequest{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[14]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -751,7 +1142,7 @@ func (x *ListMessagesRequest) String() string {
 func (*ListMessagesRequest) ProtoMessage() {}
 
 func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[14]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -764,7 +1155,7 @@ func (x *ListMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesRequest.ProtoReflect.Descriptor instead.
 func (*ListMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{14}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListMessagesRequest) GetRoomId() string {
@@ -797,7 +1188,7 @@ type ListMessagesResponse struct {
 
 func (x *ListMessagesResponse) Reset() {
 	*x = ListMessagesResponse{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[15]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +1200,7 @@ func (x *ListMessagesResponse) String() string {
 func (*ListMessagesResponse) ProtoMessage() {}
 
 func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[15]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +1213,7 @@ func (x *ListMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMessagesResponse.ProtoReflect.Descriptor instead.
 func (*ListMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{15}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListMessagesResponse) GetMessages() []*Message {
@@ -841,7 +1232,7 @@ type SubscribeRequest struct {
 
 func (x *SubscribeRequest) Reset() {
 	*x = SubscribeRequest{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[16]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -853,7 +1244,7 @@ func (x *SubscribeRequest) String() string {
 func (*SubscribeRequest) ProtoMessage() {}
 
 func (x *SubscribeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[16]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -866,7 +1257,7 @@ func (x *SubscribeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubscribeRequest.ProtoReflect.Descriptor instead.
 func (*SubscribeRequest) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{16}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SubscribeRequest) GetRoomId() string {
@@ -886,7 +1277,7 @@ type Presence struct {
 
 func (x *Presence) Reset() {
 	*x = Presence{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[17]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -898,7 +1289,7 @@ func (x *Presence) String() string {
 func (*Presence) ProtoMessage() {}
 
 func (x *Presence) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[17]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -911,7 +1302,7 @@ func (x *Presence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Presence.ProtoReflect.Descriptor instead.
 func (*Presence) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{17}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Presence) GetUsers() []*User {
@@ -928,6 +1319,7 @@ type SubscribeResponse struct {
 	//	*SubscribeResponse_Message
 	//	*SubscribeResponse_Presence
 	//	*SubscribeResponse_RoomCreated
+	//	*SubscribeResponse_SignedOut
 	Event         isSubscribeResponse_Event `protobuf_oneof:"event"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -935,7 +1327,7 @@ type SubscribeResponse struct {
 
 func (x *SubscribeResponse) Reset() {
 	*x = SubscribeResponse{}
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[18]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -947,7 +1339,7 @@ func (x *SubscribeResponse) String() string {
 func (*SubscribeResponse) ProtoMessage() {}
 
 func (x *SubscribeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[18]
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -960,7 +1352,7 @@ func (x *SubscribeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubscribeResponse.ProtoReflect.Descriptor instead.
 func (*SubscribeResponse) Descriptor() ([]byte, []int) {
-	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{18}
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SubscribeResponse) GetEvent() isSubscribeResponse_Event {
@@ -997,6 +1389,15 @@ func (x *SubscribeResponse) GetRoomCreated() *Room {
 	return nil
 }
 
+func (x *SubscribeResponse) GetSignedOut() *SignedOut {
+	if x != nil {
+		if x, ok := x.Event.(*SubscribeResponse_SignedOut); ok {
+			return x.SignedOut
+		}
+	}
+	return nil
+}
+
 type isSubscribeResponse_Event interface {
 	isSubscribeResponse_Event()
 }
@@ -1014,20 +1415,73 @@ type SubscribeResponse_RoomCreated struct {
 	RoomCreated *Room `protobuf:"bytes,3,opt,name=room_created,json=roomCreated,proto3,oneof"`
 }
 
+type SubscribeResponse_SignedOut struct {
+	// This user was signed out by an admin. The stream ends after it.
+	SignedOut *SignedOut `protobuf:"bytes,4,opt,name=signed_out,json=signedOut,proto3,oneof"`
+}
+
 func (*SubscribeResponse_Message) isSubscribeResponse_Event() {}
 
 func (*SubscribeResponse_Presence) isSubscribeResponse_Event() {}
 
 func (*SubscribeResponse_RoomCreated) isSubscribeResponse_Event() {}
 
+func (*SubscribeResponse_SignedOut) isSubscribeResponse_Event() {}
+
+type SignedOut struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Human-readable explanation for the UI.
+	Reason        string `protobuf:"bytes,1,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignedOut) Reset() {
+	*x = SignedOut{}
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignedOut) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignedOut) ProtoMessage() {}
+
+func (x *SignedOut) ProtoReflect() protoreflect.Message {
+	mi := &file_tnchi_chat_v1_chat_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignedOut.ProtoReflect.Descriptor instead.
+func (*SignedOut) Descriptor() ([]byte, []int) {
+	return file_tnchi_chat_v1_chat_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *SignedOut) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_tnchi_chat_v1_chat_proto protoreflect.FileDescriptor
 
 const file_tnchi_chat_v1_chat_proto_rawDesc = "" +
 	"\n" +
-	"\x18tnchi/chat/v1/chat.proto\x12\rtnchi.chat.v1\"2\n" +
+	"\x18tnchi/chat/v1/chat.proto\x12\rtnchi.chat.v1\"M\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
-	"\bnickname\x18\x02 \x01(\tR\bnickname\"N\n" +
+	"\bnickname\x18\x02 \x01(\tR\bnickname\x12\x19\n" +
+	"\bis_admin\x18\x03 \x01(\bR\aisAdmin\"N\n" +
 	"\x04Room\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\"\n" +
@@ -1052,14 +1506,31 @@ const file_tnchi_chat_v1_chat_proto_rawDesc = "" +
 	"\tMeRequest\"5\n" +
 	"\n" +
 	"MeResponse\x12'\n" +
-	"\x04user\x18\x01 \x01(\v2\x13.tnchi.chat.v1.UserR\x04user\"'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.tnchi.chat.v1.UserR\x04user\"\x0f\n" +
+	"\rLogoutRequest\"\x10\n" +
+	"\x0eLogoutResponse\"'\n" +
 	"\x11CreateRoomRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"=\n" +
 	"\x12CreateRoomResponse\x12'\n" +
 	"\x04room\x18\x01 \x01(\v2\x13.tnchi.chat.v1.RoomR\x04room\"\x12\n" +
 	"\x10ListRoomsRequest\">\n" +
 	"\x11ListRoomsResponse\x12)\n" +
-	"\x05rooms\x18\x01 \x03(\v2\x13.tnchi.chat.v1.RoomR\x05rooms\"A\n" +
+	"\x05rooms\x18\x01 \x03(\v2\x13.tnchi.chat.v1.RoomR\x05rooms\"i\n" +
+	"\n" +
+	"UserStatus\x12'\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.tnchi.chat.v1.UserR\x04user\x12\x16\n" +
+	"\x06online\x18\x02 \x01(\bR\x06online\x12\x1a\n" +
+	"\bdisabled\x18\x03 \x01(\bR\bdisabled\"\x12\n" +
+	"\x10ListUsersRequest\"D\n" +
+	"\x11ListUsersResponse\x12/\n" +
+	"\x05users\x18\x01 \x03(\v2\x19.tnchi.chat.v1.UserStatusR\x05users\",\n" +
+	"\x11LogoutUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x14\n" +
+	"\x12LogoutUserResponse\"M\n" +
+	"\x16SetUserDisabledRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1a\n" +
+	"\bdisabled\x18\x02 \x01(\bR\bdisabled\"\x19\n" +
+	"\x17SetUserDisabledResponse\"A\n" +
 	"\x12SendMessageRequest\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\"G\n" +
@@ -1074,19 +1545,29 @@ const file_tnchi_chat_v1_chat_proto_rawDesc = "" +
 	"\x10SubscribeRequest\x12\x17\n" +
 	"\aroom_id\x18\x01 \x01(\tR\x06roomId\"5\n" +
 	"\bPresence\x12)\n" +
-	"\x05users\x18\x01 \x03(\v2\x13.tnchi.chat.v1.UserR\x05users\"\xc1\x01\n" +
+	"\x05users\x18\x01 \x03(\v2\x13.tnchi.chat.v1.UserR\x05users\"\xfc\x01\n" +
 	"\x11SubscribeResponse\x122\n" +
 	"\amessage\x18\x01 \x01(\v2\x16.tnchi.chat.v1.MessageH\x00R\amessage\x125\n" +
 	"\bpresence\x18\x02 \x01(\v2\x17.tnchi.chat.v1.PresenceH\x00R\bpresence\x128\n" +
-	"\froom_created\x18\x03 \x01(\v2\x13.tnchi.chat.v1.RoomH\x00R\vroomCreatedB\a\n" +
-	"\x05event2\x89\x01\n" +
+	"\froom_created\x18\x03 \x01(\v2\x13.tnchi.chat.v1.RoomH\x00R\vroomCreated\x129\n" +
+	"\n" +
+	"signed_out\x18\x04 \x01(\v2\x18.tnchi.chat.v1.SignedOutH\x00R\tsignedOutB\a\n" +
+	"\x05event\"#\n" +
+	"\tSignedOut\x12\x16\n" +
+	"\x06reason\x18\x01 \x01(\tR\x06reason2\xd0\x01\n" +
 	"\vAuthService\x12?\n" +
 	"\x04Join\x12\x1a.tnchi.chat.v1.JoinRequest\x1a\x1b.tnchi.chat.v1.JoinResponse\x129\n" +
-	"\x02Me\x12\x18.tnchi.chat.v1.MeRequest\x1a\x19.tnchi.chat.v1.MeResponse2\xb0\x01\n" +
+	"\x02Me\x12\x18.tnchi.chat.v1.MeRequest\x1a\x19.tnchi.chat.v1.MeResponse\x12E\n" +
+	"\x06Logout\x12\x1c.tnchi.chat.v1.LogoutRequest\x1a\x1d.tnchi.chat.v1.LogoutResponse2\xb0\x01\n" +
 	"\vRoomService\x12Q\n" +
 	"\n" +
 	"CreateRoom\x12 .tnchi.chat.v1.CreateRoomRequest\x1a!.tnchi.chat.v1.CreateRoomResponse\x12N\n" +
-	"\tListRooms\x12\x1f.tnchi.chat.v1.ListRoomsRequest\x1a .tnchi.chat.v1.ListRoomsResponse2\x8e\x02\n" +
+	"\tListRooms\x12\x1f.tnchi.chat.v1.ListRoomsRequest\x1a .tnchi.chat.v1.ListRoomsResponse2\x93\x02\n" +
+	"\fAdminService\x12N\n" +
+	"\tListUsers\x12\x1f.tnchi.chat.v1.ListUsersRequest\x1a .tnchi.chat.v1.ListUsersResponse\x12Q\n" +
+	"\n" +
+	"LogoutUser\x12 .tnchi.chat.v1.LogoutUserRequest\x1a!.tnchi.chat.v1.LogoutUserResponse\x12`\n" +
+	"\x0fSetUserDisabled\x12%.tnchi.chat.v1.SetUserDisabledRequest\x1a&.tnchi.chat.v1.SetUserDisabledResponse2\x8e\x02\n" +
 	"\vChatService\x12T\n" +
 	"\vSendMessage\x12!.tnchi.chat.v1.SendMessageRequest\x1a\".tnchi.chat.v1.SendMessageResponse\x12W\n" +
 	"\fListMessages\x12\".tnchi.chat.v1.ListMessagesRequest\x1a#.tnchi.chat.v1.ListMessagesResponse\x12P\n" +
@@ -1104,27 +1585,37 @@ func file_tnchi_chat_v1_chat_proto_rawDescGZIP() []byte {
 	return file_tnchi_chat_v1_chat_proto_rawDescData
 }
 
-var file_tnchi_chat_v1_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_tnchi_chat_v1_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_tnchi_chat_v1_chat_proto_goTypes = []any{
-	(*User)(nil),                 // 0: tnchi.chat.v1.User
-	(*Room)(nil),                 // 1: tnchi.chat.v1.Room
-	(*FileRef)(nil),              // 2: tnchi.chat.v1.FileRef
-	(*Message)(nil),              // 3: tnchi.chat.v1.Message
-	(*JoinRequest)(nil),          // 4: tnchi.chat.v1.JoinRequest
-	(*JoinResponse)(nil),         // 5: tnchi.chat.v1.JoinResponse
-	(*MeRequest)(nil),            // 6: tnchi.chat.v1.MeRequest
-	(*MeResponse)(nil),           // 7: tnchi.chat.v1.MeResponse
-	(*CreateRoomRequest)(nil),    // 8: tnchi.chat.v1.CreateRoomRequest
-	(*CreateRoomResponse)(nil),   // 9: tnchi.chat.v1.CreateRoomResponse
-	(*ListRoomsRequest)(nil),     // 10: tnchi.chat.v1.ListRoomsRequest
-	(*ListRoomsResponse)(nil),    // 11: tnchi.chat.v1.ListRoomsResponse
-	(*SendMessageRequest)(nil),   // 12: tnchi.chat.v1.SendMessageRequest
-	(*SendMessageResponse)(nil),  // 13: tnchi.chat.v1.SendMessageResponse
-	(*ListMessagesRequest)(nil),  // 14: tnchi.chat.v1.ListMessagesRequest
-	(*ListMessagesResponse)(nil), // 15: tnchi.chat.v1.ListMessagesResponse
-	(*SubscribeRequest)(nil),     // 16: tnchi.chat.v1.SubscribeRequest
-	(*Presence)(nil),             // 17: tnchi.chat.v1.Presence
-	(*SubscribeResponse)(nil),    // 18: tnchi.chat.v1.SubscribeResponse
+	(*User)(nil),                    // 0: tnchi.chat.v1.User
+	(*Room)(nil),                    // 1: tnchi.chat.v1.Room
+	(*FileRef)(nil),                 // 2: tnchi.chat.v1.FileRef
+	(*Message)(nil),                 // 3: tnchi.chat.v1.Message
+	(*JoinRequest)(nil),             // 4: tnchi.chat.v1.JoinRequest
+	(*JoinResponse)(nil),            // 5: tnchi.chat.v1.JoinResponse
+	(*MeRequest)(nil),               // 6: tnchi.chat.v1.MeRequest
+	(*MeResponse)(nil),              // 7: tnchi.chat.v1.MeResponse
+	(*LogoutRequest)(nil),           // 8: tnchi.chat.v1.LogoutRequest
+	(*LogoutResponse)(nil),          // 9: tnchi.chat.v1.LogoutResponse
+	(*CreateRoomRequest)(nil),       // 10: tnchi.chat.v1.CreateRoomRequest
+	(*CreateRoomResponse)(nil),      // 11: tnchi.chat.v1.CreateRoomResponse
+	(*ListRoomsRequest)(nil),        // 12: tnchi.chat.v1.ListRoomsRequest
+	(*ListRoomsResponse)(nil),       // 13: tnchi.chat.v1.ListRoomsResponse
+	(*UserStatus)(nil),              // 14: tnchi.chat.v1.UserStatus
+	(*ListUsersRequest)(nil),        // 15: tnchi.chat.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),       // 16: tnchi.chat.v1.ListUsersResponse
+	(*LogoutUserRequest)(nil),       // 17: tnchi.chat.v1.LogoutUserRequest
+	(*LogoutUserResponse)(nil),      // 18: tnchi.chat.v1.LogoutUserResponse
+	(*SetUserDisabledRequest)(nil),  // 19: tnchi.chat.v1.SetUserDisabledRequest
+	(*SetUserDisabledResponse)(nil), // 20: tnchi.chat.v1.SetUserDisabledResponse
+	(*SendMessageRequest)(nil),      // 21: tnchi.chat.v1.SendMessageRequest
+	(*SendMessageResponse)(nil),     // 22: tnchi.chat.v1.SendMessageResponse
+	(*ListMessagesRequest)(nil),     // 23: tnchi.chat.v1.ListMessagesRequest
+	(*ListMessagesResponse)(nil),    // 24: tnchi.chat.v1.ListMessagesResponse
+	(*SubscribeRequest)(nil),        // 25: tnchi.chat.v1.SubscribeRequest
+	(*Presence)(nil),                // 26: tnchi.chat.v1.Presence
+	(*SubscribeResponse)(nil),       // 27: tnchi.chat.v1.SubscribeResponse
+	(*SignedOut)(nil),               // 28: tnchi.chat.v1.SignedOut
 }
 var file_tnchi_chat_v1_chat_proto_depIdxs = []int32{
 	0,  // 0: tnchi.chat.v1.Message.author:type_name -> tnchi.chat.v1.User
@@ -1133,31 +1624,42 @@ var file_tnchi_chat_v1_chat_proto_depIdxs = []int32{
 	0,  // 3: tnchi.chat.v1.MeResponse.user:type_name -> tnchi.chat.v1.User
 	1,  // 4: tnchi.chat.v1.CreateRoomResponse.room:type_name -> tnchi.chat.v1.Room
 	1,  // 5: tnchi.chat.v1.ListRoomsResponse.rooms:type_name -> tnchi.chat.v1.Room
-	3,  // 6: tnchi.chat.v1.SendMessageResponse.message:type_name -> tnchi.chat.v1.Message
-	3,  // 7: tnchi.chat.v1.ListMessagesResponse.messages:type_name -> tnchi.chat.v1.Message
-	0,  // 8: tnchi.chat.v1.Presence.users:type_name -> tnchi.chat.v1.User
-	3,  // 9: tnchi.chat.v1.SubscribeResponse.message:type_name -> tnchi.chat.v1.Message
-	17, // 10: tnchi.chat.v1.SubscribeResponse.presence:type_name -> tnchi.chat.v1.Presence
-	1,  // 11: tnchi.chat.v1.SubscribeResponse.room_created:type_name -> tnchi.chat.v1.Room
-	4,  // 12: tnchi.chat.v1.AuthService.Join:input_type -> tnchi.chat.v1.JoinRequest
-	6,  // 13: tnchi.chat.v1.AuthService.Me:input_type -> tnchi.chat.v1.MeRequest
-	8,  // 14: tnchi.chat.v1.RoomService.CreateRoom:input_type -> tnchi.chat.v1.CreateRoomRequest
-	10, // 15: tnchi.chat.v1.RoomService.ListRooms:input_type -> tnchi.chat.v1.ListRoomsRequest
-	12, // 16: tnchi.chat.v1.ChatService.SendMessage:input_type -> tnchi.chat.v1.SendMessageRequest
-	14, // 17: tnchi.chat.v1.ChatService.ListMessages:input_type -> tnchi.chat.v1.ListMessagesRequest
-	16, // 18: tnchi.chat.v1.ChatService.Subscribe:input_type -> tnchi.chat.v1.SubscribeRequest
-	5,  // 19: tnchi.chat.v1.AuthService.Join:output_type -> tnchi.chat.v1.JoinResponse
-	7,  // 20: tnchi.chat.v1.AuthService.Me:output_type -> tnchi.chat.v1.MeResponse
-	9,  // 21: tnchi.chat.v1.RoomService.CreateRoom:output_type -> tnchi.chat.v1.CreateRoomResponse
-	11, // 22: tnchi.chat.v1.RoomService.ListRooms:output_type -> tnchi.chat.v1.ListRoomsResponse
-	13, // 23: tnchi.chat.v1.ChatService.SendMessage:output_type -> tnchi.chat.v1.SendMessageResponse
-	15, // 24: tnchi.chat.v1.ChatService.ListMessages:output_type -> tnchi.chat.v1.ListMessagesResponse
-	18, // 25: tnchi.chat.v1.ChatService.Subscribe:output_type -> tnchi.chat.v1.SubscribeResponse
-	19, // [19:26] is the sub-list for method output_type
-	12, // [12:19] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	0,  // 6: tnchi.chat.v1.UserStatus.user:type_name -> tnchi.chat.v1.User
+	14, // 7: tnchi.chat.v1.ListUsersResponse.users:type_name -> tnchi.chat.v1.UserStatus
+	3,  // 8: tnchi.chat.v1.SendMessageResponse.message:type_name -> tnchi.chat.v1.Message
+	3,  // 9: tnchi.chat.v1.ListMessagesResponse.messages:type_name -> tnchi.chat.v1.Message
+	0,  // 10: tnchi.chat.v1.Presence.users:type_name -> tnchi.chat.v1.User
+	3,  // 11: tnchi.chat.v1.SubscribeResponse.message:type_name -> tnchi.chat.v1.Message
+	26, // 12: tnchi.chat.v1.SubscribeResponse.presence:type_name -> tnchi.chat.v1.Presence
+	1,  // 13: tnchi.chat.v1.SubscribeResponse.room_created:type_name -> tnchi.chat.v1.Room
+	28, // 14: tnchi.chat.v1.SubscribeResponse.signed_out:type_name -> tnchi.chat.v1.SignedOut
+	4,  // 15: tnchi.chat.v1.AuthService.Join:input_type -> tnchi.chat.v1.JoinRequest
+	6,  // 16: tnchi.chat.v1.AuthService.Me:input_type -> tnchi.chat.v1.MeRequest
+	8,  // 17: tnchi.chat.v1.AuthService.Logout:input_type -> tnchi.chat.v1.LogoutRequest
+	10, // 18: tnchi.chat.v1.RoomService.CreateRoom:input_type -> tnchi.chat.v1.CreateRoomRequest
+	12, // 19: tnchi.chat.v1.RoomService.ListRooms:input_type -> tnchi.chat.v1.ListRoomsRequest
+	15, // 20: tnchi.chat.v1.AdminService.ListUsers:input_type -> tnchi.chat.v1.ListUsersRequest
+	17, // 21: tnchi.chat.v1.AdminService.LogoutUser:input_type -> tnchi.chat.v1.LogoutUserRequest
+	19, // 22: tnchi.chat.v1.AdminService.SetUserDisabled:input_type -> tnchi.chat.v1.SetUserDisabledRequest
+	21, // 23: tnchi.chat.v1.ChatService.SendMessage:input_type -> tnchi.chat.v1.SendMessageRequest
+	23, // 24: tnchi.chat.v1.ChatService.ListMessages:input_type -> tnchi.chat.v1.ListMessagesRequest
+	25, // 25: tnchi.chat.v1.ChatService.Subscribe:input_type -> tnchi.chat.v1.SubscribeRequest
+	5,  // 26: tnchi.chat.v1.AuthService.Join:output_type -> tnchi.chat.v1.JoinResponse
+	7,  // 27: tnchi.chat.v1.AuthService.Me:output_type -> tnchi.chat.v1.MeResponse
+	9,  // 28: tnchi.chat.v1.AuthService.Logout:output_type -> tnchi.chat.v1.LogoutResponse
+	11, // 29: tnchi.chat.v1.RoomService.CreateRoom:output_type -> tnchi.chat.v1.CreateRoomResponse
+	13, // 30: tnchi.chat.v1.RoomService.ListRooms:output_type -> tnchi.chat.v1.ListRoomsResponse
+	16, // 31: tnchi.chat.v1.AdminService.ListUsers:output_type -> tnchi.chat.v1.ListUsersResponse
+	18, // 32: tnchi.chat.v1.AdminService.LogoutUser:output_type -> tnchi.chat.v1.LogoutUserResponse
+	20, // 33: tnchi.chat.v1.AdminService.SetUserDisabled:output_type -> tnchi.chat.v1.SetUserDisabledResponse
+	22, // 34: tnchi.chat.v1.ChatService.SendMessage:output_type -> tnchi.chat.v1.SendMessageResponse
+	24, // 35: tnchi.chat.v1.ChatService.ListMessages:output_type -> tnchi.chat.v1.ListMessagesResponse
+	27, // 36: tnchi.chat.v1.ChatService.Subscribe:output_type -> tnchi.chat.v1.SubscribeResponse
+	26, // [26:37] is the sub-list for method output_type
+	15, // [15:26] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_tnchi_chat_v1_chat_proto_init() }
@@ -1165,10 +1667,11 @@ func file_tnchi_chat_v1_chat_proto_init() {
 	if File_tnchi_chat_v1_chat_proto != nil {
 		return
 	}
-	file_tnchi_chat_v1_chat_proto_msgTypes[18].OneofWrappers = []any{
+	file_tnchi_chat_v1_chat_proto_msgTypes[27].OneofWrappers = []any{
 		(*SubscribeResponse_Message)(nil),
 		(*SubscribeResponse_Presence)(nil),
 		(*SubscribeResponse_RoomCreated)(nil),
+		(*SubscribeResponse_SignedOut)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1176,9 +1679,9 @@ func file_tnchi_chat_v1_chat_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tnchi_chat_v1_chat_proto_rawDesc), len(file_tnchi_chat_v1_chat_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   29,
 			NumExtensions: 0,
-			NumServices:   3,
+			NumServices:   4,
 		},
 		GoTypes:           file_tnchi_chat_v1_chat_proto_goTypes,
 		DependencyIndexes: file_tnchi_chat_v1_chat_proto_depIdxs,

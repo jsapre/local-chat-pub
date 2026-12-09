@@ -12,7 +12,7 @@ function savedNickname(): string {
   }
 }
 
-export function JoinScreen({ onJoined }: { onJoined: (u: User) => void }) {
+export function JoinScreen({ onJoined, notice }: { onJoined: (u: User) => void; notice: string | null }) {
   const [pin, setPin] = useState("");
   const [nickname, setNickname] = useState(savedNickname);
   const [busy, setBusy] = useState(false);
@@ -41,6 +41,11 @@ export function JoinScreen({ onJoined }: { onJoined: (u: User) => void }) {
     <div className="center-screen">
       <form className="card join" onSubmit={submit}>
         <h1>tnchi chat</h1>
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
         <p className="muted">Enter the PIN shown on the server and pick a name.</p>
         <label>
           PIN

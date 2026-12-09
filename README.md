@@ -53,7 +53,7 @@ A self-contained chat server for your local network. Run one executable on any m
    .\tnchi-chat-windows-amd64.exe -data-dir $HOME\tnchi-data
    ```
 
-3. It prints the addresses to share and the join PIN:
+3. It prints the addresses to share, the join PIN, and an admin PIN for you:
 
    ```
      tnchi-chat v0.1.0 is running. Open on any device on this network:
@@ -61,6 +61,7 @@ A self-contained chat server for your local network. Run one executable on any m
        https://localhost:8443
 
      Join PIN:        4821-0937-5562
+     Admin PIN:       7310-4486-2295 (keep this to yourself)
      CA fingerprint:  67:5C:DA:9D:...
    ```
 
@@ -91,8 +92,21 @@ The server makes its own certificate authority, so the first visit shows a brows
 ### The PIN
 
 - With no `-pin`, the server generates a **12-digit PIN** shown as `1234-5678-9012`. People can type it with or without the dashes or spaces.
-- A device stays signed in for **30 days**, so the PIN is only needed for new devices.
+- A device stays signed in for **30 days**, so the PIN is only needed for new devices. **Sign out** (top of the room list) ends the session on that device only, for example to join from it as an admin.
 - With `-pin`, you choose the PIN. It must be at least 6 characters, and you get a warning under 10. If someone floods the server with wrong guesses, a PIN you chose is **replaced once** with a generated one. The new PIN is printed on the server console. Devices already signed in stay signed in.
+- **A nickname is an account.** Joining again with the same nickname (case doesn't matter) signs in as the same user, on any device.
+
+### The admin PIN
+
+Join with the **admin PIN** instead of the join PIN to sign in as an admin. Admins get a **Manage users** entry above the room list, which shows who is online and any disabled users. From there an admin can:
+
+- **Log out** a user. This ends all of their sessions and live connections. They can join again with the join PIN.
+- **Disable** a user. This also logs them out, and they can't join again with that nickname until an admin **enables** them.
+
+Notes:
+- With no `-admin-pin`, a random 12-digit admin PIN is generated at every start. Admins who are already signed in stay signed in.
+- Admin nicknames only work with the admin PIN, and regular nicknames only with the join PIN, so nobody can reach an admin account with the join PIN.
+- Admins can't log out or disable other admins.
 
 ---
 
@@ -103,12 +117,13 @@ The server makes its own certificate authority, so the first visit shows a brows
 | `-addr` | `:8443` | HTTPS listen address. `:8443` listens on all interfaces. `127.0.0.1:8443` is this machine only. |
 | `-data-dir` | `./tnchi-data` | Where the database, uploaded files and TLS keys live. |
 | `-pin` | *(random 12 digits)* | Join PIN. Spaces and dashes are ignored. Minimum 6 characters. |
+| `-admin-pin` | *(random 12 digits)* | Admin PIN, for managing users. Spaces and dashes are ignored. Minimum 10 characters, never replaced automatically, and must differ from `-pin`. |
 | `-max-upload` | `100` | Maximum upload size, in MB. |
 | `-http-redirect` | *(off)* | Plain-HTTP address (e.g. `:8080`) that serves `/ca.crt` and redirects everything else to HTTPS. |
 | `-v` | off | Debug logging: one line per request. |
 | `-version` | | Print the version and exit. |
 
-Logs go to stderr: human-readable in a terminal, JSON when redirected. The startup banner, which holds the PIN, goes to stdout and never to the logs.
+Logs go to stderr: human-readable in a terminal, JSON when redirected. The startup banner, which holds the PINs, goes to stdout and never to the logs.
 
 ---
 
@@ -159,9 +174,10 @@ tnchi-data/                 (0700)
 - **Go standard library first.** HTTP, HTTP/2, TLS, certificate generation, routing, logging and rate limiting all use the standard library. The only Go dependencies are `connectrpc.com/connect`, `google.golang.org/protobuf` and `modernc.org/sqlite`.
 
 - **Connect-RPC instead of raw gRPC.** Browsers can't speak native gRPC. Connect serves gRPC-compatible, protobuf-defined services from a plain `net/http` handler, and the browser gets typed clients plus server streaming. The API contract lives in [`proto/tnchi/chat/v1/chat.proto`](proto/tnchi/chat/v1/chat.proto):
-  - `AuthService`: `Join` (PIN + nickname → session cookie) and `Me`.
+  - `AuthService`: `Join` (PIN + nickname → session cookie), `Me`, and `Logout` (ends this device's session).
+  - `AdminService` (admins only): `ListUsers`, `LogoutUser`, `SetUserDisabled`.
   - `RoomService`: `CreateRoom`, `ListRooms`.
-  - `ChatService`: `SendMessage`, `ListMessages` (paged history), and `Subscribe`, a server stream of messages, presence updates and new rooms.
+  - `ChatService`: `SendMessage`, `ListMessages` (paged history), and `Subscribe`, a server stream of messages, presence updates, new rooms, and a sign-out notice when an admin ends your session.
 
 - **Files over plain HTTP, not RPC.** Uploads and downloads are ordinary `net/http` handlers, so large files stream to disk instead of being buffered in memory. Files are stored under their SHA-256 hash, so identical uploads are stored once. User-supplied filenames are only metadata and are never used as paths.
 
@@ -188,11 +204,14 @@ tnchi chat assumes a **semi-trusted LAN**: anyone on the network can reach the s
 
 **Access**
 - Every API call except `Join`, and every file route, requires a session.
+- `AdminService` calls require a session of an admin user (one who joined with the admin PIN).
+- Sessions of disabled users stop working at once, and disabled users can't join.
 - Rooms are open to everyone who has joined: there are no private rooms.
 - Sessions are 256-bit random tokens in `HttpOnly; Secure; SameSite=Strict` cookies. Only their SHA-256 hash is stored.
 
 **Guessing the PIN**
-- The PIN is compared in constant time.
+- The PINs are compared in constant time.
+- Whether a nickname is disabled or belongs to an admin is only revealed to someone who entered a valid PIN.
 - Join attempts are rate-limited per address: 5, then 1 every 12 seconds.
 - An attacker who creates many IPv6 addresses in one network (/64) gets only a bounded number of extra attempts.
 - A generated 12-digit PIN makes guessing impractical at these rates.
@@ -209,7 +228,7 @@ tnchi chat assumes a **semi-trusted LAN**: anyone on the network can reach the s
 - Message text is never rendered as HTML.
 
 **Secrets**
-- The PIN, tokens and keys are never logged.
+- The PINs, tokens and keys are never logged.
 - Data and key files are `0600`.
 
 See [Known limitations](#known-limitations) for what is *not* covered.
@@ -246,7 +265,7 @@ make dev        # Go server on :8443 + Vite dev server on :5173
 - **Two servers:**
   - `http://localhost:5173` is the Vite dev server, with instant reload. It forwards API calls to the Go server.
   - `https://localhost:8443` is the Go server with the last built UI.
-- **Dev PIN:** `0000-0000-0000`. Data goes to `./tnchi-data`.
+- **Dev PINs:** join `0000-0000-0000`, admin `9999-9999-9999`. Data goes to `./tnchi-data`.
 - **Safari:** it may not keep the session cookie on `http://localhost:5173`. Use Chrome or Firefox there, or use `:8443`.
 
 | Command | What it does |
@@ -270,7 +289,7 @@ make dev        # Go server on :8443 + Vite dev server on :5173
 ```
 cmd/tnchi-chat/        main: flags, wiring, startup banner, graceful shutdown
 internal/
-  auth/                PIN check, join rate limiting, sessions, Connect interceptor
+  auth/                PIN checks (join + admin), join rate limiting, sessions, Connect interceptor
   chat/                in-memory pub/sub hub (live events, presence)
   clientip/            per-address / per-IPv6-/64 keys for limits
   files/               streaming upload and download handlers
@@ -289,11 +308,13 @@ web/                   React + Vite + TypeScript UI, embedded via web/embed.go
 
 ## Known limitations
 
-- **No sign-out or session revocation yet.** A device stays signed in for 30 days, even if the PIN changes. To sign everyone out, delete the data directory, which also deletes all chats.
-- **No private rooms or roles.** Everyone who joins can read and post in every room.
+- **Sessions outlive PIN changes.** A device stays signed in for 30 days, even if the PIN changes, until it signs out or an admin logs that user out or disables them.
+- **Disabling is by nickname.** Anyone with the join PIN can pick a new nickname, so disabling a user keeps that account out, not that person. To keep someone out for good, restart with a new join PIN as well.
+- **Nicknames aren't passwords.** Anyone with the join PIN can sign in as any regular user by typing their nickname.
+- **No private rooms.** Everyone who joins can read and post in every room. The only roles are user and admin.
 - **No upload quota.** A joined user can fill the disk. `-max-upload` limits single files only.
 - **The CA isn't name-constrained.** It could sign certificates for any domain, so keep `tls/ca.key` private and only trust the CA on devices you control.
-- **`-pin` is visible to other users of the host machine** (e.g. via `ps`). Omit it to use a generated PIN.
+- **`-pin` and `-admin-pin` are visible to other users of the host machine** (e.g. via `ps`). Omit them to use generated PINs.
 - **Uploaded filenames are shown as-is.** Unicode direction-override characters can make a filename look like it has a different extension. Check before opening downloaded files.
 - **LAN only by design.** Clients are expected on the same network, over IPv4 or IPv6. Nothing is reachable from the internet unless you forward the port, which isn't recommended.
 

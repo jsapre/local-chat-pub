@@ -11,6 +11,7 @@ export function MessageItem({ message: m, mine, grouped }: Props) {
       {!grouped && (
         <div className="msg-meta">
           <strong>{mine ? "You" : m.author?.nickname}</strong>
+          {m.author?.isAdmin && <span className="badge">admin</span>}
           <span className="muted small">{formatTime(m.createdAtMs)}</span>
         </div>
       )}

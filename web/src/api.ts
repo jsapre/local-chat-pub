@@ -1,6 +1,6 @@
 import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
-import { AuthService, ChatService, RoomService } from "./gen/tnchi/chat/v1/chat_pb.ts";
+import { AdminService, AuthService, ChatService, RoomService } from "./gen/tnchi/chat/v1/chat_pb.ts";
 
 // Same origin in production (served by the Go binary) and in dev (Vite proxy).
 const transport = createConnectTransport({ baseUrl: window.location.origin });
@@ -8,6 +8,7 @@ const transport = createConnectTransport({ baseUrl: window.location.origin });
 export const authClient = createClient(AuthService, transport);
 export const roomClient = createClient(RoomService, transport);
 export const chatClient = createClient(ChatService, transport);
+export const adminClient = createClient(AdminService, transport);
 
 export function isUnauthenticated(err: unknown): boolean {
   return ConnectError.from(err).code === Code.Unauthenticated;

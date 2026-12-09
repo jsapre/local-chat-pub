@@ -21,9 +21,10 @@ import (
 )
 
 type clients struct {
-	auth chatv1connect.AuthServiceClient
-	room chatv1connect.RoomServiceClient
-	chat chatv1connect.ChatServiceClient
+	auth  chatv1connect.AuthServiceClient
+	room  chatv1connect.RoomServiceClient
+	chat  chatv1connect.ChatServiceClient
+	admin chatv1connect.AdminServiceClient
 }
 
 func setup(t *testing.T) (newClient func() clients) {
@@ -33,7 +34,7 @@ func setup(t *testing.T) (newClient func() clients) {
 		t.Fatal(err)
 	}
 	hub := chat.NewHub(16)
-	svc := New(st, hub, auth.New("4242", st), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	svc := New(st, hub, auth.New("4242", "99999999", st), slog.New(slog.NewTextHandler(io.Discard, nil)))
 	mux := http.NewServeMux()
 	svc.Register(mux)
 	srv := httptest.NewTLSServer(mux) // TLS so the Secure cookie round-trips
@@ -48,9 +49,10 @@ func setup(t *testing.T) (newClient func() clients) {
 		// srv.Client() is shared; copy its TLS transport into a client with its own jar.
 		hc := &http.Client{Transport: srv.Client().Transport, Jar: jar}
 		return clients{
-			auth: chatv1connect.NewAuthServiceClient(hc, srv.URL),
-			room: chatv1connect.NewRoomServiceClient(hc, srv.URL),
-			chat: chatv1connect.NewChatServiceClient(hc, srv.URL),
+			auth:  chatv1connect.NewAuthServiceClient(hc, srv.URL),
+			room:  chatv1connect.NewRoomServiceClient(hc, srv.URL),
+			chat:  chatv1connect.NewChatServiceClient(hc, srv.URL),
+			admin: chatv1connect.NewAdminServiceClient(hc, srv.URL),
 		}
 	}
 }

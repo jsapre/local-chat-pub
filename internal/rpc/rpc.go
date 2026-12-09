@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -31,7 +32,7 @@ const (
 	maxRequestBytes  = 64 << 10
 )
 
-// Service implements AuthService, RoomService and ChatService.
+// Service implements AuthService, RoomService, ChatService and AdminService.
 type Service struct {
 	store *store.Store
 	hub   *chat.Hub
@@ -40,9 +41,10 @@ type Service struct {
 }
 
 var (
-	_ chatv1connect.AuthServiceHandler = (*Service)(nil)
-	_ chatv1connect.RoomServiceHandler = (*Service)(nil)
-	_ chatv1connect.ChatServiceHandler = (*Service)(nil)
+	_ chatv1connect.AuthServiceHandler  = (*Service)(nil)
+	_ chatv1connect.RoomServiceHandler  = (*Service)(nil)
+	_ chatv1connect.ChatServiceHandler  = (*Service)(nil)
+	_ chatv1connect.AdminServiceHandler = (*Service)(nil)
 )
 
 // New returns a Service.
@@ -50,7 +52,8 @@ func New(st *store.Store, hub *chat.Hub, a *auth.Auth, log *slog.Logger) *Servic
 	return &Service{store: st, hub: hub, auth: a, log: log}
 }
 
-// Register mounts all three services on mux behind the auth interceptor.
+// Register mounts all services on mux behind the auth interceptor, which also
+// restricts AdminService to admin users.
 func (s *Service) Register(mux *http.ServeMux) {
 	opts := []connect.HandlerOption{
 		connect.WithInterceptors(s.auth.Interceptor()),
@@ -59,6 +62,7 @@ func (s *Service) Register(mux *http.ServeMux) {
 	mux.Handle(chatv1connect.NewAuthServiceHandler(s, opts...))
 	mux.Handle(chatv1connect.NewRoomServiceHandler(s, opts...))
 	mux.Handle(chatv1connect.NewChatServiceHandler(s, opts...))
+	mux.Handle(chatv1connect.NewAdminServiceHandler(s, opts...))
 }
 
 // ---------- AuthService ----------
@@ -79,10 +83,15 @@ func (s *Service) Join(ctx context.Context, req *connect.Request[chatv1.JoinRequ
 	case errors.Is(err, auth.ErrBadPIN):
 		s.log.WarnContext(ctx, "join rejected: bad PIN", "ip", ip)
 		return nil, connect.NewError(connect.CodePermissionDenied, err)
+	case errors.Is(err, auth.ErrDisabled):
+		s.log.WarnContext(ctx, "join rejected: user disabled", "nickname", nickname, "ip", ip)
+		return nil, connect.NewError(connect.CodePermissionDenied, err)
+	case errors.Is(err, auth.ErrNicknameTaken):
+		return nil, connect.NewError(connect.CodeAlreadyExists, err)
 	case err != nil:
 		return nil, s.internal(ctx, "join", err)
 	}
-	s.log.InfoContext(ctx, "user joined", "user_id", u.ID, "nickname", u.Nickname, "ip", ip)
+	s.log.InfoContext(ctx, "user joined", "user_id", u.ID, "nickname", u.Nickname, "admin", u.IsAdmin, "ip", ip)
 	res := connect.NewResponse(&chatv1.JoinResponse{User: toUser(u)})
 	res.Header().Add("Set-Cookie", cookie.String())
 	return res, nil
@@ -94,6 +103,26 @@ func (s *Service) Me(ctx context.Context, _ *connect.Request[chatv1.MeRequest]) 
 		return nil, err
 	}
 	return connect.NewResponse(&chatv1.MeResponse{User: toUser(u)}), nil
+}
+
+func (s *Service) Logout(ctx context.Context, req *connect.Request[chatv1.LogoutRequest]) (*connect.Response[chatv1.LogoutResponse], error) {
+	u, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	cookie, err := s.auth.Logout(ctx, req.Header().Get("Cookie"))
+	if err != nil {
+		return nil, s.internal(ctx, "log out", err)
+	}
+	// The session row is gone; also end live streams opened with it (other
+	// devices of the same user are unaffected).
+	if session, ok := auth.SessionFrom(ctx); ok {
+		s.hub.EndSession(session, "You signed out.")
+	}
+	s.log.InfoContext(ctx, "user signed out", "user_id", u.ID, "nickname", u.Nickname)
+	res := connect.NewResponse(&chatv1.LogoutResponse{})
+	res.Header().Add("Set-Cookie", cookie.String())
+	return res, nil
 }
 
 // ---------- RoomService ----------
@@ -145,6 +174,9 @@ func (s *Service) SendMessage(ctx context.Context, req *connect.Request[chatv1.S
 		return nil, err
 	}
 	m, err := s.store.CreateMessage(ctx, store.NewMessage{RoomID: req.Msg.GetRoomId(), AuthorID: u.ID, Text: text})
+	if errors.Is(err, store.ErrUserDisabled) { // disabled after the session check
+		return nil, connect.NewError(connect.CodeUnauthenticated, auth.ErrUnauthenticated)
+	}
 	if err != nil {
 		return nil, s.internal(ctx, "send message", err)
 	}
@@ -180,8 +212,15 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[chatv1.Sub
 	if err := s.requireRoom(ctx, req.Msg.GetRoomId()); err != nil {
 		return err
 	}
-	sub := s.hub.Subscribe(req.Msg.GetRoomId(), u)
+	session, _ := auth.SessionFrom(ctx)
+	sub := s.hub.SubscribeSession(req.Msg.GetRoomId(), u, session)
 	defer s.hub.Unsubscribe(sub)
+	// An admin may have signed this user out between the interceptor's
+	// session check and Subscribe, after hub.SignOut ran. The sign-out
+	// commits before hub.SignOut, so checking again here closes that gap.
+	if _, err := s.auth.UserFromCookieHeader(ctx, req.Header().Get("Cookie")); err != nil {
+		return connect.NewError(connect.CodeUnauthenticated, auth.ErrUnauthenticated)
+	}
 
 	for {
 		select {
@@ -195,8 +234,101 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[chatv1.Sub
 			if err := stream.Send(toEvent(ev)); err != nil {
 				return err
 			}
+			if ev.SignedOut != nil {
+				return nil
+			}
 		}
 	}
+}
+
+// ---------- AdminService ----------
+// The auth interceptor already rejects non-admins; currentAdmin re-checks so a
+// handler can't be reached without it.
+
+func (s *Service) ListUsers(ctx context.Context, _ *connect.Request[chatv1.ListUsersRequest]) (*connect.Response[chatv1.ListUsersResponse], error) {
+	if _, err := currentAdmin(ctx); err != nil {
+		return nil, err
+	}
+	disabled, err := s.store.ListDisabledUsers(ctx)
+	if err != nil {
+		return nil, s.internal(ctx, "list users", err)
+	}
+	out := make([]*chatv1.UserStatus, 0, len(disabled))
+	for _, u := range s.hub.Online() {
+		out = append(out, &chatv1.UserStatus{User: toUser(u), Online: true})
+	}
+	for _, u := range disabled {
+		// Disabled users are signed out, so they are never in the online list.
+		out = append(out, &chatv1.UserStatus{User: toUser(u), Disabled: true})
+	}
+	slices.SortStableFunc(out, func(a, b *chatv1.UserStatus) int {
+		return strings.Compare(strings.ToLower(a.GetUser().GetNickname()), strings.ToLower(b.GetUser().GetNickname()))
+	})
+	return connect.NewResponse(&chatv1.ListUsersResponse{Users: out}), nil
+}
+
+func (s *Service) LogoutUser(ctx context.Context, req *connect.Request[chatv1.LogoutUserRequest]) (*connect.Response[chatv1.LogoutUserResponse], error) {
+	admin, err := currentAdmin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	target, err := s.manageableUser(ctx, admin, req.Msg.GetUserId())
+	if err != nil {
+		return nil, err
+	}
+	n, err := s.store.DeleteUserSessions(ctx, target.ID)
+	if err != nil {
+		return nil, s.internal(ctx, "log out user", err)
+	}
+	s.hub.SignOut(target.ID, "An admin signed you out.")
+	s.log.InfoContext(ctx, "admin signed user out", "admin_id", admin.ID, "user_id", target.ID, "nickname", target.Nickname, "sessions", n)
+	return connect.NewResponse(&chatv1.LogoutUserResponse{}), nil
+}
+
+func (s *Service) SetUserDisabled(ctx context.Context, req *connect.Request[chatv1.SetUserDisabledRequest]) (*connect.Response[chatv1.SetUserDisabledResponse], error) {
+	admin, err := currentAdmin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	target, err := s.manageableUser(ctx, admin, req.Msg.GetUserId())
+	if err != nil {
+		return nil, err
+	}
+	disabled := req.Msg.GetDisabled()
+	err = s.store.SetUserDisabled(ctx, target.ID, disabled)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, connect.NewError(connect.CodeNotFound, errors.New("user not found"))
+	}
+	if err != nil {
+		return nil, s.internal(ctx, "set user disabled", err)
+	}
+	if disabled {
+		s.hub.SignOut(target.ID, "An admin disabled your account.")
+	}
+	s.log.InfoContext(ctx, "admin changed user access", "admin_id", admin.ID, "user_id", target.ID, "nickname", target.Nickname, "disabled", disabled)
+	return connect.NewResponse(&chatv1.SetUserDisabledResponse{}), nil
+}
+
+// manageableUser loads the target of an admin action. Admins (including the
+// caller) can't be signed out or disabled.
+func (s *Service) manageableUser(ctx context.Context, admin store.User, id string) (store.User, error) {
+	if id == "" {
+		return store.User{}, invalid("user_id is required")
+	}
+	if id == admin.ID {
+		return store.User{}, connect.NewError(connect.CodeInvalidArgument, errors.New("you can't do that to yourself"))
+	}
+	u, err := s.store.GetUser(ctx, id)
+	if errors.Is(err, store.ErrNotFound) {
+		return store.User{}, connect.NewError(connect.CodeNotFound, errors.New("user not found"))
+	}
+	if err != nil {
+		return store.User{}, s.internal(ctx, "get user", err)
+	}
+	if u.IsAdmin {
+		return store.User{}, connect.NewError(connect.CodePermissionDenied, errors.New("admin users can't be signed out or disabled"))
+	}
+	return u, nil
 }
 
 // ---------- helpers ----------
@@ -225,6 +357,17 @@ func currentUser(ctx context.Context) (store.User, error) {
 	u, ok := auth.UserFrom(ctx)
 	if !ok {
 		return store.User{}, connect.NewError(connect.CodeUnauthenticated, auth.ErrUnauthenticated)
+	}
+	return u, nil
+}
+
+func currentAdmin(ctx context.Context) (store.User, error) {
+	u, err := currentUser(ctx)
+	if err != nil {
+		return store.User{}, err
+	}
+	if !u.IsAdmin {
+		return store.User{}, connect.NewError(connect.CodePermissionDenied, errors.New("admins only"))
 	}
 	return u, nil
 }
