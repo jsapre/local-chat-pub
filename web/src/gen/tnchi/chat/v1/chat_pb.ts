@@ -10,7 +10,7 @@ import type { Message as Message$1 } from "@bufbuild/protobuf";
  * Describes the file tnchi/chat/v1/chat.proto.
  */
 export const file_tnchi_chat_v1_chat: GenFile = /*@__PURE__*/
-  fileDesc("Chh0bmNoaS9jaGF0L3YxL2NoYXQucHJvdG8SDXRuY2hpLmNoYXQudjEiNgoEVXNlchIKCgJpZBgBIAEoCRIQCghuaWNrbmFtZRgCIAEoCRIQCghpc19hZG1pbhgDIAEoCCI3CgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFQoNY3JlYXRlZF9hdF9tcxgDIAEoAyJECgdGaWxlUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2l6ZRgDIAEoAxIRCgltaW1lX3R5cGUYBCABKAkilgEKB01lc3NhZ2USCgoCaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIjCgZhdXRob3IYAyABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXISDAoEdGV4dBgEIAEoCRIkCgRmaWxlGAUgASgLMhYudG5jaGkuY2hhdC52MS5GaWxlUmVmEhUKDWNyZWF0ZWRfYXRfbXMYBiABKAMiLAoLSm9pblJlcXVlc3QSCwoDcGluGAEgASgJEhAKCG5pY2tuYW1lGAIgASgJIjEKDEpvaW5SZXNwb25zZRIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyIgsKCU1lUmVxdWVzdCIvCgpNZVJlc3BvbnNlEiEKBHVzZXIYASABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXIiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIhChFDcmVhdGVSb29tUmVxdWVzdBIMCgRuYW1lGAEgASgJIjcKEkNyZWF0ZVJvb21SZXNwb25zZRIhCgRyb29tGAEgASgLMhMudG5jaGkuY2hhdC52MS5Sb29tIhIKEExpc3RSb29tc1JlcXVlc3QiNwoRTGlzdFJvb21zUmVzcG9uc2USIgoFcm9vbXMYASADKAsyEy50bmNoaS5jaGF0LnYxLlJvb20iUQoKVXNlclN0YXR1cxIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyEg4KBm9ubGluZRgCIAEoCBIQCghkaXNhYmxlZBgDIAEoCCISChBMaXN0VXNlcnNSZXF1ZXN0Ij0KEUxpc3RVc2Vyc1Jlc3BvbnNlEigKBXVzZXJzGAEgAygLMhkudG5jaGkuY2hhdC52MS5Vc2VyU3RhdHVzIiQKEUxvZ291dFVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTG9nb3V0VXNlclJlc3BvbnNlIjsKFlNldFVzZXJEaXNhYmxlZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIQCghkaXNhYmxlZBgCIAEoCCIZChdTZXRVc2VyRGlzYWJsZWRSZXNwb25zZSIzChJTZW5kTWVzc2FnZVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCRIMCgR0ZXh0GAIgASgJIj4KE1NlbmRNZXNzYWdlUmVzcG9uc2USJwoHbWVzc2FnZRgBIAEoCzIWLnRuY2hpLmNoYXQudjEuTWVzc2FnZSJIChNMaXN0TWVzc2FnZXNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSEQoJYmVmb3JlX21zGAIgASgDEg0KBWxpbWl0GAMgASgFIkAKFExpc3RNZXNzYWdlc1Jlc3BvbnNlEigKCG1lc3NhZ2VzGAEgAygLMhYudG5jaGkuY2hhdC52MS5NZXNzYWdlIiMKEFN1YnNjcmliZVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCSIuCghQcmVzZW5jZRIiCgV1c2VycxgBIAMoCzITLnRuY2hpLmNoYXQudjEuVXNlciLRAQoRU3Vic2NyaWJlUmVzcG9uc2USKQoHbWVzc2FnZRgBIAEoCzIWLnRuY2hpLmNoYXQudjEuTWVzc2FnZUgAEisKCHByZXNlbmNlGAIgASgLMhcudG5jaGkuY2hhdC52MS5QcmVzZW5jZUgAEisKDHJvb21fY3JlYXRlZBgDIAEoCzITLnRuY2hpLmNoYXQudjEuUm9vbUgAEi4KCnNpZ25lZF9vdXQYBCABKAsyGC50bmNoaS5jaGF0LnYxLlNpZ25lZE91dEgAQgcKBWV2ZW50IhsKCVNpZ25lZE91dBIOCgZyZWFzb24YASABKAky0AEKC0F1dGhTZXJ2aWNlEj8KBEpvaW4SGi50bmNoaS5jaGF0LnYxLkpvaW5SZXF1ZXN0GhsudG5jaGkuY2hhdC52MS5Kb2luUmVzcG9uc2USOQoCTWUSGC50bmNoaS5jaGF0LnYxLk1lUmVxdWVzdBoZLnRuY2hpLmNoYXQudjEuTWVSZXNwb25zZRJFCgZMb2dvdXQSHC50bmNoaS5jaGF0LnYxLkxvZ291dFJlcXVlc3QaHS50bmNoaS5jaGF0LnYxLkxvZ291dFJlc3BvbnNlMrABCgtSb29tU2VydmljZRJRCgpDcmVhdGVSb29tEiAudG5jaGkuY2hhdC52MS5DcmVhdGVSb29tUmVxdWVzdBohLnRuY2hpLmNoYXQudjEuQ3JlYXRlUm9vbVJlc3BvbnNlEk4KCUxpc3RSb29tcxIfLnRuY2hpLmNoYXQudjEuTGlzdFJvb21zUmVxdWVzdBogLnRuY2hpLmNoYXQudjEuTGlzdFJvb21zUmVzcG9uc2UykwIKDEFkbWluU2VydmljZRJOCglMaXN0VXNlcnMSHy50bmNoaS5jaGF0LnYxLkxpc3RVc2Vyc1JlcXVlc3QaIC50bmNoaS5jaGF0LnYxLkxpc3RVc2Vyc1Jlc3BvbnNlElEKCkxvZ291dFVzZXISIC50bmNoaS5jaGF0LnYxLkxvZ291dFVzZXJSZXF1ZXN0GiEudG5jaGkuY2hhdC52MS5Mb2dvdXRVc2VyUmVzcG9uc2USYAoPU2V0VXNlckRpc2FibGVkEiUudG5jaGkuY2hhdC52MS5TZXRVc2VyRGlzYWJsZWRSZXF1ZXN0GiYudG5jaGkuY2hhdC52MS5TZXRVc2VyRGlzYWJsZWRSZXNwb25zZTKOAgoLQ2hhdFNlcnZpY2USVAoLU2VuZE1lc3NhZ2USIS50bmNoaS5jaGF0LnYxLlNlbmRNZXNzYWdlUmVxdWVzdBoiLnRuY2hpLmNoYXQudjEuU2VuZE1lc3NhZ2VSZXNwb25zZRJXCgxMaXN0TWVzc2FnZXMSIi50bmNoaS5jaGF0LnYxLkxpc3RNZXNzYWdlc1JlcXVlc3QaIy50bmNoaS5jaGF0LnYxLkxpc3RNZXNzYWdlc1Jlc3BvbnNlElAKCVN1YnNjcmliZRIfLnRuY2hpLmNoYXQudjEuU3Vic2NyaWJlUmVxdWVzdBogLnRuY2hpLmNoYXQudjEuU3Vic2NyaWJlUmVzcG9uc2UwAUIvWi10bmNoaS5jb20vbG9jYWwtY2hhdC9nZW4vdG5jaGkvY2hhdC92MTtjaGF0djFiBnByb3RvMw");
+  fileDesc("Chh0bmNoaS9jaGF0L3YxL2NoYXQucHJvdG8SDXRuY2hpLmNoYXQudjEiNgoEVXNlchIKCgJpZBgBIAEoCRIQCghuaWNrbmFtZRgCIAEoCRIQCghpc19hZG1pbhgDIAEoCCI3CgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFQoNY3JlYXRlZF9hdF9tcxgDIAEoAyJECgdGaWxlUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2l6ZRgDIAEoAxIRCgltaW1lX3R5cGUYBCABKAkilgEKB01lc3NhZ2USCgoCaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIjCgZhdXRob3IYAyABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXISDAoEdGV4dBgEIAEoCRIkCgRmaWxlGAUgASgLMhYudG5jaGkuY2hhdC52MS5GaWxlUmVmEhUKDWNyZWF0ZWRfYXRfbXMYBiABKAMiLAoLSm9pblJlcXVlc3QSCwoDcGluGAEgASgJEhAKCG5pY2tuYW1lGAIgASgJIjEKDEpvaW5SZXNwb25zZRIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyIgsKCU1lUmVxdWVzdCIvCgpNZVJlc3BvbnNlEiEKBHVzZXIYASABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXIiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIhChFDcmVhdGVSb29tUmVxdWVzdBIMCgRuYW1lGAEgASgJIjcKEkNyZWF0ZVJvb21SZXNwb25zZRIhCgRyb29tGAEgASgLMhMudG5jaGkuY2hhdC52MS5Sb29tIhIKEExpc3RSb29tc1JlcXVlc3QiNwoRTGlzdFJvb21zUmVzcG9uc2USIgoFcm9vbXMYASADKAsyEy50bmNoaS5jaGF0LnYxLlJvb20iUQoKVXNlclN0YXR1cxIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyEg4KBm9ubGluZRgCIAEoCBIQCghkaXNhYmxlZBgDIAEoCCISChBMaXN0VXNlcnNSZXF1ZXN0Ij0KEUxpc3RVc2Vyc1Jlc3BvbnNlEigKBXVzZXJzGAEgAygLMhkudG5jaGkuY2hhdC52MS5Vc2VyU3RhdHVzIiQKEUxvZ291dFVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTG9nb3V0VXNlclJlc3BvbnNlIjsKFlNldFVzZXJEaXNhYmxlZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIQCghkaXNhYmxlZBgCIAEoCCIZChdTZXRVc2VyRGlzYWJsZWRSZXNwb25zZSIkChFEZWxldGVSb29tUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJIhQKEkRlbGV0ZVJvb21SZXNwb25zZSIzChJTZW5kTWVzc2FnZVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCRIMCgR0ZXh0GAIgASgJIj4KE1NlbmRNZXNzYWdlUmVzcG9uc2USJwoHbWVzc2FnZRgBIAEoCzIWLnRuY2hpLmNoYXQudjEuTWVzc2FnZSJIChNMaXN0TWVzc2FnZXNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSEQoJYmVmb3JlX21zGAIgASgDEg0KBWxpbWl0GAMgASgFIkAKFExpc3RNZXNzYWdlc1Jlc3BvbnNlEigKCG1lc3NhZ2VzGAEgAygLMhYudG5jaGkuY2hhdC52MS5NZXNzYWdlIiMKEFN1YnNjcmliZVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCSIuCghQcmVzZW5jZRIiCgV1c2VycxgBIAMoCzITLnRuY2hpLmNoYXQudjEuVXNlciKFAgoRU3Vic2NyaWJlUmVzcG9uc2USKQoHbWVzc2FnZRgBIAEoCzIWLnRuY2hpLmNoYXQudjEuTWVzc2FnZUgAEisKCHByZXNlbmNlGAIgASgLMhcudG5jaGkuY2hhdC52MS5QcmVzZW5jZUgAEisKDHJvb21fY3JlYXRlZBgDIAEoCzITLnRuY2hpLmNoYXQudjEuUm9vbUgAEi4KCnNpZ25lZF9vdXQYBCABKAsyGC50bmNoaS5jaGF0LnYxLlNpZ25lZE91dEgAEjIKDHJvb21fZGVsZXRlZBgFIAEoCzIaLnRuY2hpLmNoYXQudjEuUm9vbURlbGV0ZWRIAEIHCgVldmVudCIeCgtSb29tRGVsZXRlZBIPCgdyb29tX2lkGAEgASgJIhsKCVNpZ25lZE91dBIOCgZyZWFzb24YASABKAky0AEKC0F1dGhTZXJ2aWNlEj8KBEpvaW4SGi50bmNoaS5jaGF0LnYxLkpvaW5SZXF1ZXN0GhsudG5jaGkuY2hhdC52MS5Kb2luUmVzcG9uc2USOQoCTWUSGC50bmNoaS5jaGF0LnYxLk1lUmVxdWVzdBoZLnRuY2hpLmNoYXQudjEuTWVSZXNwb25zZRJFCgZMb2dvdXQSHC50bmNoaS5jaGF0LnYxLkxvZ291dFJlcXVlc3QaHS50bmNoaS5jaGF0LnYxLkxvZ291dFJlc3BvbnNlMrABCgtSb29tU2VydmljZRJRCgpDcmVhdGVSb29tEiAudG5jaGkuY2hhdC52MS5DcmVhdGVSb29tUmVxdWVzdBohLnRuY2hpLmNoYXQudjEuQ3JlYXRlUm9vbVJlc3BvbnNlEk4KCUxpc3RSb29tcxIfLnRuY2hpLmNoYXQudjEuTGlzdFJvb21zUmVxdWVzdBogLnRuY2hpLmNoYXQudjEuTGlzdFJvb21zUmVzcG9uc2Uy5gIKDEFkbWluU2VydmljZRJOCglMaXN0VXNlcnMSHy50bmNoaS5jaGF0LnYxLkxpc3RVc2Vyc1JlcXVlc3QaIC50bmNoaS5jaGF0LnYxLkxpc3RVc2Vyc1Jlc3BvbnNlElEKCkxvZ291dFVzZXISIC50bmNoaS5jaGF0LnYxLkxvZ291dFVzZXJSZXF1ZXN0GiEudG5jaGkuY2hhdC52MS5Mb2dvdXRVc2VyUmVzcG9uc2USYAoPU2V0VXNlckRpc2FibGVkEiUudG5jaGkuY2hhdC52MS5TZXRVc2VyRGlzYWJsZWRSZXF1ZXN0GiYudG5jaGkuY2hhdC52MS5TZXRVc2VyRGlzYWJsZWRSZXNwb25zZRJRCgpEZWxldGVSb29tEiAudG5jaGkuY2hhdC52MS5EZWxldGVSb29tUmVxdWVzdBohLnRuY2hpLmNoYXQudjEuRGVsZXRlUm9vbVJlc3BvbnNlMo4CCgtDaGF0U2VydmljZRJUCgtTZW5kTWVzc2FnZRIhLnRuY2hpLmNoYXQudjEuU2VuZE1lc3NhZ2VSZXF1ZXN0GiIudG5jaGkuY2hhdC52MS5TZW5kTWVzc2FnZVJlc3BvbnNlElcKDExpc3RNZXNzYWdlcxIiLnRuY2hpLmNoYXQudjEuTGlzdE1lc3NhZ2VzUmVxdWVzdBojLnRuY2hpLmNoYXQudjEuTGlzdE1lc3NhZ2VzUmVzcG9uc2USUAoJU3Vic2NyaWJlEh8udG5jaGkuY2hhdC52MS5TdWJzY3JpYmVSZXF1ZXN0GiAudG5jaGkuY2hhdC52MS5TdWJzY3JpYmVSZXNwb25zZTABQi9aLXRuY2hpLmNvbS9sb2NhbC1jaGF0L2dlbi90bmNoaS9jaGF0L3YxO2NoYXR2MWIGcHJvdG8z");
 
 /**
  * @generated from message tnchi.chat.v1.User
@@ -430,6 +430,36 @@ export const SetUserDisabledResponseSchema: GenMessage<SetUserDisabledResponse> 
   messageDesc(file_tnchi_chat_v1_chat, 20);
 
 /**
+ * @generated from message tnchi.chat.v1.DeleteRoomRequest
+ */
+export type DeleteRoomRequest = Message$1<"tnchi.chat.v1.DeleteRoomRequest"> & {
+  /**
+   * @generated from field: string room_id = 1;
+   */
+  roomId: string;
+};
+
+/**
+ * Describes the message tnchi.chat.v1.DeleteRoomRequest.
+ * Use `create(DeleteRoomRequestSchema)` to create a new message.
+ */
+export const DeleteRoomRequestSchema: GenMessage<DeleteRoomRequest> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 21);
+
+/**
+ * @generated from message tnchi.chat.v1.DeleteRoomResponse
+ */
+export type DeleteRoomResponse = Message$1<"tnchi.chat.v1.DeleteRoomResponse"> & {
+};
+
+/**
+ * Describes the message tnchi.chat.v1.DeleteRoomResponse.
+ * Use `create(DeleteRoomResponseSchema)` to create a new message.
+ */
+export const DeleteRoomResponseSchema: GenMessage<DeleteRoomResponse> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 22);
+
+/**
  * @generated from message tnchi.chat.v1.SendMessageRequest
  */
 export type SendMessageRequest = Message$1<"tnchi.chat.v1.SendMessageRequest"> & {
@@ -449,7 +479,7 @@ export type SendMessageRequest = Message$1<"tnchi.chat.v1.SendMessageRequest"> &
  * Use `create(SendMessageRequestSchema)` to create a new message.
  */
 export const SendMessageRequestSchema: GenMessage<SendMessageRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 21);
+  messageDesc(file_tnchi_chat_v1_chat, 23);
 
 /**
  * @generated from message tnchi.chat.v1.SendMessageResponse
@@ -466,7 +496,7 @@ export type SendMessageResponse = Message$1<"tnchi.chat.v1.SendMessageResponse">
  * Use `create(SendMessageResponseSchema)` to create a new message.
  */
 export const SendMessageResponseSchema: GenMessage<SendMessageResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 22);
+  messageDesc(file_tnchi_chat_v1_chat, 24);
 
 /**
  * @generated from message tnchi.chat.v1.ListMessagesRequest
@@ -497,7 +527,7 @@ export type ListMessagesRequest = Message$1<"tnchi.chat.v1.ListMessagesRequest">
  * Use `create(ListMessagesRequestSchema)` to create a new message.
  */
 export const ListMessagesRequestSchema: GenMessage<ListMessagesRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 23);
+  messageDesc(file_tnchi_chat_v1_chat, 25);
 
 /**
  * @generated from message tnchi.chat.v1.ListMessagesResponse
@@ -514,7 +544,7 @@ export type ListMessagesResponse = Message$1<"tnchi.chat.v1.ListMessagesResponse
  * Use `create(ListMessagesResponseSchema)` to create a new message.
  */
 export const ListMessagesResponseSchema: GenMessage<ListMessagesResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 24);
+  messageDesc(file_tnchi_chat_v1_chat, 26);
 
 /**
  * @generated from message tnchi.chat.v1.SubscribeRequest
@@ -531,7 +561,7 @@ export type SubscribeRequest = Message$1<"tnchi.chat.v1.SubscribeRequest"> & {
  * Use `create(SubscribeRequestSchema)` to create a new message.
  */
 export const SubscribeRequestSchema: GenMessage<SubscribeRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 25);
+  messageDesc(file_tnchi_chat_v1_chat, 27);
 
 /**
  * @generated from message tnchi.chat.v1.Presence
@@ -550,7 +580,7 @@ export type Presence = Message$1<"tnchi.chat.v1.Presence"> & {
  * Use `create(PresenceSchema)` to create a new message.
  */
 export const PresenceSchema: GenMessage<Presence> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 26);
+  messageDesc(file_tnchi_chat_v1_chat, 28);
 
 /**
  * @generated from message tnchi.chat.v1.SubscribeResponse
@@ -587,6 +617,15 @@ export type SubscribeResponse = Message$1<"tnchi.chat.v1.SubscribeResponse"> & {
      */
     value: SignedOut;
     case: "signedOut";
+  } | {
+    /**
+     * An admin deleted a room. Broadcast to every subscriber; if it is the
+     * room this stream watches, the stream ends after it.
+     *
+     * @generated from field: tnchi.chat.v1.RoomDeleted room_deleted = 5;
+     */
+    value: RoomDeleted;
+    case: "roomDeleted";
   } | { case: undefined; value?: undefined };
 };
 
@@ -595,7 +634,24 @@ export type SubscribeResponse = Message$1<"tnchi.chat.v1.SubscribeResponse"> & {
  * Use `create(SubscribeResponseSchema)` to create a new message.
  */
 export const SubscribeResponseSchema: GenMessage<SubscribeResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 27);
+  messageDesc(file_tnchi_chat_v1_chat, 29);
+
+/**
+ * @generated from message tnchi.chat.v1.RoomDeleted
+ */
+export type RoomDeleted = Message$1<"tnchi.chat.v1.RoomDeleted"> & {
+  /**
+   * @generated from field: string room_id = 1;
+   */
+  roomId: string;
+};
+
+/**
+ * Describes the message tnchi.chat.v1.RoomDeleted.
+ * Use `create(RoomDeletedSchema)` to create a new message.
+ */
+export const RoomDeletedSchema: GenMessage<RoomDeleted> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 30);
 
 /**
  * @generated from message tnchi.chat.v1.SignedOut
@@ -614,7 +670,7 @@ export type SignedOut = Message$1<"tnchi.chat.v1.SignedOut"> & {
  * Use `create(SignedOutSchema)` to create a new message.
  */
 export const SignedOutSchema: GenMessage<SignedOut> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 28);
+  messageDesc(file_tnchi_chat_v1_chat, 31);
 
 /**
  * @generated from service tnchi.chat.v1.AuthService
@@ -718,6 +774,17 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof SetUserDisabledRequestSchema;
     output: typeof SetUserDisabledResponseSchema;
+  },
+  /**
+   * DeleteRoom deletes a room with its messages and files. Every subscriber
+   * gets room_deleted; streams watching that room end after it.
+   *
+   * @generated from rpc tnchi.chat.v1.AdminService.DeleteRoom
+   */
+  deleteRoom: {
+    methodKind: "unary";
+    input: typeof DeleteRoomRequestSchema;
+    output: typeof DeleteRoomResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_tnchi_chat_v1_chat, 2);

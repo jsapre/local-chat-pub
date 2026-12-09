@@ -86,3 +86,54 @@ func TestSignOutWithFullBufferStillCloses(t *testing.T) {
 		t.Fatal("channel must be closed")
 	}
 }
+
+func TestDeleteRoomClosesThatRoomAndNotifiesOthers(t *testing.T) {
+	h := NewHub(16)
+	alice := store.User{ID: "a", Nickname: "alice"}
+	bob := store.User{ID: "b", Nickname: "bob"}
+	inGone1 := h.Subscribe("gone", alice)
+	inGone2 := h.Subscribe("gone", bob)
+	elsewhere := h.Subscribe("other", bob)
+	for _, s := range []*Subscriber{inGone1, inGone2, elsewhere} {
+		drain(s)
+	}
+
+	h.DeleteRoom("gone")
+
+	for _, s := range []*Subscriber{inGone1, inGone2} {
+		evs := drain(s)
+		if len(evs) != 1 || evs[0].RoomDeleted == nil || evs[0].RoomDeleted.RoomID != "gone" {
+			t.Fatalf("subscriber of the deleted room got %+v", evs)
+		}
+		if _, ok := <-s.C; ok {
+			t.Fatal("channel must be closed after RoomDeleted")
+		}
+	}
+	evs := drain(elsewhere)
+	if len(evs) != 1 || evs[0].RoomDeleted == nil || evs[0].RoomDeleted.RoomID != "gone" {
+		t.Fatalf("subscriber of another room got %+v", evs)
+	}
+	if got := h.Presence("gone"); len(got) != 0 {
+		t.Fatalf("presence of deleted room = %+v", got)
+	}
+	if got := h.Online(); len(got) != 1 || got[0].ID != "b" {
+		t.Fatalf("Online = %+v", got)
+	}
+	h.Unsubscribe(inGone1) // already removed: must be a no-op
+	h.DeleteRoom("nobody-here")
+	if evs := drain(elsewhere); len(evs) != 1 || evs[0].RoomDeleted.RoomID != "nobody-here" {
+		t.Fatalf("delete of an unwatched room: %+v", evs)
+	}
+}
+
+func TestDeleteRoomWithFullBufferStillCloses(t *testing.T) {
+	h := NewHub(1)
+	s := h.Subscribe("r", store.User{ID: "a"}) // buffer now holds the presence event
+	h.DeleteRoom("r")
+	if evs := drain(s); len(evs) != 1 || evs[0].Presence == nil {
+		t.Fatalf("got %+v", evs)
+	}
+	if _, ok := <-s.C; ok {
+		t.Fatal("channel must be closed")
+	}
+}

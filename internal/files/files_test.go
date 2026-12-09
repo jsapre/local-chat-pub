@@ -3,7 +3,11 @@ package files
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"io"
+	"io/fs"
 	"log/slog"
 	"mime/multipart"
 	"net/http"
@@ -44,6 +48,8 @@ type env struct {
 	roomID string
 	dir    string
 	hub    *chat.Hub
+	st     *store.Store
+	h      *Handler
 }
 
 func setup(t *testing.T, maxBytes int64) env {
@@ -68,7 +74,7 @@ func setup(t *testing.T, maxBytes int64) env {
 	}
 	mux := http.NewServeMux()
 	h.Register(mux, a.Middleware)
-	return env{mux: mux, cookie: cookie, roomID: rooms[0].ID, dir: dir, hub: hub}
+	return env{mux: mux, cookie: cookie, roomID: rooms[0].ID, dir: dir, hub: hub, st: st, h: h}
 }
 
 func multipartBody(t *testing.T, filename string, content []byte) (*bytes.Buffer, string) {
@@ -157,5 +163,82 @@ func TestUploadUnknownRoom(t *testing.T) {
 	req.Header.Set("Content-Type", ctype)
 	if rec := e.do(req, true); rec.Code != http.StatusNotFound {
 		t.Fatalf("status %d", rec.Code)
+	}
+}
+
+// upload posts content to roomID and returns the stored blob's path.
+func (e env) upload(t *testing.T, roomID string, content []byte) string {
+	t.Helper()
+	body, ctype := multipartBody(t, "a.txt", content)
+	req := httptest.NewRequest("POST", "/files/upload/"+roomID, body)
+	req.Header.Set("Content-Type", ctype)
+	if rec := e.do(req, true); rec.Code != http.StatusCreated {
+		t.Fatalf("upload status %d: %s", rec.Code, rec.Body)
+	}
+	sum := sha256.Sum256(content)
+	return filepath.Join(e.dir, hex.EncodeToString(sum[:]))
+}
+
+func TestPruneBlobsAfterRoomDelete(t *testing.T) {
+	e := setup(t, 1<<20)
+	ctx := context.Background()
+	u, err := e.st.CreateUser(ctx, "owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := e.st.CreateRoom(ctx, "other", u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := e.upload(t, e.roomID, []byte("same bytes"))
+	if again := e.upload(t, other.ID, []byte("same bytes")); again != shared {
+		t.Fatalf("dedup: %s != %s", again, shared)
+	}
+	only := e.upload(t, e.roomID, []byte("only in general"))
+
+	shas, err := e.st.DeleteRoom(ctx, e.roomID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.h.PruneBlobs(ctx, append(shas, "../../etc/passwd")) // a bad digest is skipped
+	if _, err := os.Stat(only); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("unused blob still there: %v", err)
+	}
+	if _, err := os.Stat(shared); err != nil {
+		t.Errorf("blob still used by another room was removed: %v", err)
+	}
+
+	shas, err = e.st.DeleteRoom(ctx, other.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.h.PruneBlobs(ctx, shas)
+	if entries, _ := os.ReadDir(e.dir); len(entries) != 0 {
+		t.Fatalf("blobs left after deleting every room: %v", entries)
+	}
+}
+
+// An upload whose room is deleted before it is recorded gets 404 and leaves
+// no blob behind.
+func TestUploadIntoDeletedRoom(t *testing.T) {
+	e := setup(t, 1<<20)
+	ctx := context.Background()
+	blob, err := e.h.receiveBlob(strings.NewReader("late"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.st.DeleteRoom(ctx, e.roomID); err != nil {
+		t.Fatal(err)
+	}
+	u, err := e.st.CreateUser(ctx, "late")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = e.h.commitBlob(ctx, blob, store.File{RoomID: e.roomID, UploaderID: u.ID, Name: "a", Size: blob.size, MIMEType: blob.mime, SHA256: blob.sha})
+	if !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("commit into deleted room: %v", err)
+	}
+	if entries, _ := os.ReadDir(e.dir); len(entries) != 0 {
+		t.Fatalf("blob or temp file left for an unrecorded upload: %v", entries)
 	}
 }

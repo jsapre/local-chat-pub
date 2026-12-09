@@ -37,7 +37,14 @@ type Service struct {
 	store *store.Store
 	hub   *chat.Hub
 	auth  *auth.Auth
+	blobs BlobPruner
 	log   *slog.Logger
+}
+
+// BlobPruner removes uploaded blobs that no file record uses any more
+// (files.Handler implements it).
+type BlobPruner interface {
+	PruneBlobs(ctx context.Context, sha256s []string)
 }
 
 var (
@@ -47,9 +54,10 @@ var (
 	_ chatv1connect.AdminServiceHandler = (*Service)(nil)
 )
 
-// New returns a Service.
-func New(st *store.Store, hub *chat.Hub, a *auth.Auth, log *slog.Logger) *Service {
-	return &Service{store: st, hub: hub, auth: a, log: log}
+// New returns a Service. blobs may be nil, in which case a deleted room's
+// uploads stay on disk (unreachable, as their records are gone).
+func New(st *store.Store, hub *chat.Hub, a *auth.Auth, blobs BlobPruner, log *slog.Logger) *Service {
+	return &Service{store: st, hub: hub, auth: a, blobs: blobs, log: log}
 }
 
 // Register mounts all services on mux behind the auth interceptor, which also
@@ -177,6 +185,9 @@ func (s *Service) SendMessage(ctx context.Context, req *connect.Request[chatv1.S
 	if errors.Is(err, store.ErrUserDisabled) { // disabled after the session check
 		return nil, connect.NewError(connect.CodeUnauthenticated, auth.ErrUnauthenticated)
 	}
+	if errors.Is(err, store.ErrNotFound) { // room deleted after requireRoom
+		return nil, connect.NewError(connect.CodeNotFound, errors.New("room not found"))
+	}
 	if err != nil {
 		return nil, s.internal(ctx, "send message", err)
 	}
@@ -221,6 +232,11 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[chatv1.Sub
 	if _, err := s.auth.UserFromCookieHeader(ctx, req.Header().Get("Cookie")); err != nil {
 		return connect.NewError(connect.CodeUnauthenticated, auth.ErrUnauthenticated)
 	}
+	// Likewise, the room may have been deleted (and hub.DeleteRoom run)
+	// between requireRoom above and registering with the hub.
+	if err := s.requireRoom(ctx, req.Msg.GetRoomId()); err != nil {
+		return err
+	}
 
 	for {
 		select {
@@ -234,7 +250,7 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[chatv1.Sub
 			if err := stream.Send(toEvent(ev)); err != nil {
 				return err
 			}
-			if ev.SignedOut != nil {
+			if ev.SignedOut != nil || (ev.RoomDeleted != nil && ev.RoomDeleted.RoomID == sub.RoomID) {
 				return nil
 			}
 		}
@@ -307,6 +323,35 @@ func (s *Service) SetUserDisabled(ctx context.Context, req *connect.Request[chat
 	}
 	s.log.InfoContext(ctx, "admin changed user access", "admin_id", admin.ID, "user_id", target.ID, "nickname", target.Nickname, "disabled", disabled)
 	return connect.NewResponse(&chatv1.SetUserDisabledResponse{}), nil
+}
+
+func (s *Service) DeleteRoom(ctx context.Context, req *connect.Request[chatv1.DeleteRoomRequest]) (*connect.Response[chatv1.DeleteRoomResponse], error) {
+	admin, err := currentAdmin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	roomID := req.Msg.GetRoomId()
+	if roomID == "" {
+		return nil, invalid("room_id is required")
+	}
+	// Not cancellable: a cancelled context can make the driver report an error
+	// for a commit that happened, and then subscribers would never be told and
+	// the room's blobs never pruned.
+	ctx = context.WithoutCancel(ctx)
+	shas, err := s.store.DeleteRoom(ctx, roomID)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, connect.NewError(connect.CodeNotFound, errors.New("room not found"))
+	}
+	if err != nil {
+		return nil, s.internal(ctx, "delete room", err)
+	}
+	// Committed: now move everyone out of the room and update room lists.
+	s.hub.DeleteRoom(roomID)
+	if s.blobs != nil && len(shas) > 0 {
+		s.blobs.PruneBlobs(ctx, shas)
+	}
+	s.log.InfoContext(ctx, "admin deleted room", "admin_id", admin.ID, "room_id", roomID, "blobs", len(shas))
+	return connect.NewResponse(&chatv1.DeleteRoomResponse{}), nil
 }
 
 // manageableUser loads the target of an admin action. Admins (including the

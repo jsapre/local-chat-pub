@@ -14,6 +14,14 @@ function rememberRoom(id: string) {
   }
 }
 
+function forgetRoom(id: string) {
+  try {
+    if (localStorage.getItem(ROOM_KEY) === id) localStorage.removeItem(ROOM_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 function lastRoom(): string | null {
   try {
     return localStorage.getItem(ROOM_KEY);
@@ -35,6 +43,8 @@ export function ChatScreen({ user, onSignedOut }: Props) {
   const [showList, setShowList] = useState(false);
   const [newRoom, setNewRoom] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Informational, e.g. why we left a room.
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleError = useCallback(
     (err: unknown) => {
@@ -60,7 +70,24 @@ export function ChatScreen({ user, onSignedOut }: Props) {
     setRooms((prev) => (prev.some((r) => r.id === room.id) ? prev : [...prev, room]));
   }, []);
 
+  const removeRoom = useCallback((id: string) => {
+    setRooms((prev) => prev.filter((r) => r.id !== id));
+    forgetRoom(id);
+  }, []);
+
+  // The open room was deleted: go back to the room list ("main screen").
+  const leaveDeletedRoom = useCallback(
+    (room: Room, byMe: boolean) => {
+      removeRoom(room.id);
+      setActiveId((cur) => (cur === room.id ? null : cur));
+      setShowList(true);
+      setNotice(byMe ? `You deleted #${room.name}.` : `#${room.name} was deleted by an admin.`);
+    },
+    [removeRoom],
+  );
+
   function selectRoom(id: string) {
+    setNotice(null);
     setActiveId(id);
     setAdminOpen(false);
     setShowList(false);
@@ -152,6 +179,11 @@ export function ChatScreen({ user, onSignedOut }: Props) {
             Add
           </button>
         </form>
+        {notice && (
+          <p className="notice small sidebar-notice" role="status">
+            {notice}
+          </p>
+        )}
         {error && <p className="error small pad">{error}</p>}
       </aside>
 
@@ -165,6 +197,8 @@ export function ChatScreen({ user, onSignedOut }: Props) {
             me={user}
             onBack={() => setShowList(true)}
             onRoomCreated={addRoom}
+            onRoomRemoved={removeRoom}
+            onDeleted={leaveDeletedRoom}
             onError={handleError}
             onSignedOut={onSignedOut}
           />

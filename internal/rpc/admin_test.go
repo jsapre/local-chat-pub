@@ -216,3 +216,109 @@ func TestAdminTargetsRejected(t *testing.T) {
 		})
 	}
 }
+
+func TestAdminDeleteRoom(t *testing.T) {
+	newClient := setup(t)
+	admin, bob, carol := newClient(), newClient(), newClient()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	join(t, admin, adminPIN, "boss")
+	join(t, bob, "4242", "bob")
+	join(t, carol, "4242", "carol")
+
+	created, err := bob.room.CreateRoom(ctx, connect.NewRequest(&chatv1.CreateRoomRequest{Name: "doomed"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doomed := created.Msg.GetRoom().GetId()
+	rooms, err := carol.room.ListRooms(ctx, connect.NewRequest(&chatv1.ListRoomsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	general := rooms.Msg.GetRooms()[0].GetId()
+	if _, err := bob.chat.SendMessage(ctx, connect.NewRequest(&chatv1.SendMessageRequest{RoomId: doomed, Text: "hi"})); err != nil {
+		t.Fatal(err)
+	}
+
+	open := func(c clients, roomID string) *connect.ServerStreamForClient[chatv1.SubscribeResponse] {
+		st, err := c.chat.Subscribe(ctx, connect.NewRequest(&chatv1.SubscribeRequest{RoomId: roomID}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { st.Close() })
+		if !st.Receive() || st.Msg().GetPresence() == nil {
+			t.Fatalf("expected presence, got %v / %v", st.Msg(), st.Err())
+		}
+		return st
+	}
+	inRoom := open(bob, doomed)
+	elsewhere := open(carol, general)
+
+	// Only admins may delete rooms.
+	if _, err := bob.admin.DeleteRoom(ctx, connect.NewRequest(&chatv1.DeleteRoomRequest{RoomId: doomed})); code(err) != connect.CodePermissionDenied {
+		t.Fatalf("non-admin DeleteRoom: %v", err)
+	}
+	for _, tt := range []struct {
+		id   string
+		want connect.Code
+	}{{"", connect.CodeInvalidArgument}, {"missing", connect.CodeNotFound}} {
+		if _, err := admin.admin.DeleteRoom(ctx, connect.NewRequest(&chatv1.DeleteRoomRequest{RoomId: tt.id})); code(err) != tt.want {
+			t.Fatalf("DeleteRoom(%q): %v, want %v", tt.id, err, tt.want)
+		}
+	}
+
+	if _, err := admin.admin.DeleteRoom(ctx, connect.NewRequest(&chatv1.DeleteRoomRequest{RoomId: doomed})); err != nil {
+		t.Fatal(err)
+	}
+
+	// Bob, in the room, gets room_deleted and his stream ends.
+	if !inRoom.Receive() || inRoom.Msg().GetRoomDeleted().GetRoomId() != doomed {
+		t.Fatalf("expected room_deleted, got %v / %v", inRoom.Msg(), inRoom.Err())
+	}
+	if inRoom.Receive() {
+		t.Fatalf("stream must end after room_deleted, got %v", inRoom.Msg())
+	}
+	if err := inRoom.Err(); err != nil {
+		t.Fatalf("stream ended with %v", err)
+	}
+	// Carol, elsewhere, is told so her room list updates, and stays connected.
+	for elsewhere.Receive() {
+		if d := elsewhere.Msg().GetRoomDeleted(); d != nil {
+			if d.GetRoomId() != doomed {
+				t.Fatalf("room_deleted for %q", d.GetRoomId())
+			}
+			break
+		}
+	}
+	if _, err := carol.chat.SendMessage(ctx, connect.NewRequest(&chatv1.SendMessageRequest{RoomId: general, Text: "still here"})); err != nil {
+		t.Fatal(err)
+	}
+	if !elsewhere.Receive() || elsewhere.Msg().GetMessage().GetText() != "still here" {
+		t.Fatalf("other room's stream broken: %v / %v", elsewhere.Msg(), elsewhere.Err())
+	}
+
+	// New sessions don't see the room, and it can't be used.
+	rooms, err = carol.room.ListRooms(ctx, connect.NewRequest(&chatv1.ListRoomsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rooms.Msg.GetRooms() {
+		if r.GetId() == doomed {
+			t.Fatal("deleted room still listed")
+		}
+	}
+	if _, err := bob.chat.SendMessage(ctx, connect.NewRequest(&chatv1.SendMessageRequest{RoomId: doomed, Text: "x"})); code(err) != connect.CodeNotFound {
+		t.Fatalf("send to deleted room: %v", err)
+	}
+	if _, err := bob.chat.ListMessages(ctx, connect.NewRequest(&chatv1.ListMessagesRequest{RoomId: doomed})); code(err) != connect.CodeNotFound {
+		t.Fatalf("history of deleted room: %v", err)
+	}
+	st, err := bob.chat.Subscribe(ctx, connect.NewRequest(&chatv1.SubscribeRequest{RoomId: doomed}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	if st.Receive() || code(st.Err()) != connect.CodeNotFound {
+		t.Fatalf("subscribe to deleted room: %v / %v", st.Msg(), st.Err())
+	}
+}

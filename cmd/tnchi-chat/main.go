@@ -133,11 +133,11 @@ func run(cfg config, log *slog.Logger) error {
 			log.Warn("operator PIN replaced after repeated failures; new PIN printed to console")
 		})
 	}
-	svc := rpc.New(st, hub, authn, log)
 	fh, err := files.New(st, hub, filepath.Join(cfg.dataDir, "files"), cfg.maxUploadMB<<20, log)
 	if err != nil {
 		return err
 	}
+	svc := rpc.New(st, hub, authn, fh, log)
 
 	handler := server.Handler(server.Routes{
 		Register: []func(*http.ServeMux){
