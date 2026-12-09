@@ -6,6 +6,7 @@ A self-contained chat server for your local network. Run one executable on any m
 - **Encrypted.** Everything runs over HTTPS with a certificate authority (CA) the server creates for itself.
 - **Works in any modern browser,** desktop or mobile. Nothing to install on client devices.
 - **Rooms, live messages and file sharing,** with image previews and live presence ("who's here").
+- **Admin controls** to log out or disable users and to delete rooms.
 
 ---
 
@@ -103,6 +104,13 @@ Join with the **admin PIN** instead of the join PIN to sign in as an admin. Admi
 - **Log out** a user. This ends all of their sessions and live connections. They can join again with the join PIN.
 - **Disable** a user. This also logs them out, and they can't join again with that nickname until an admin **enables** them.
 
+Admins also see a **Delete** button at the top of every room. Deleting a room:
+
+- Removes it **permanently**, with all of its messages and shared files. There is no undo, and the UI asks for confirmation first.
+- Moves everyone who has the room open back to the room list, with a notice that an admin deleted it. The room disappears from everyone's room list at once.
+- Removes uploaded files from disk unless another room still has the same file.
+- Works on any room, `general` included. A deleted `general` room isn't recreated when the server restarts.
+
 Notes:
 - With no `-admin-pin`, a random 12-digit admin PIN is generated at every start. Admins who are already signed in stay signed in.
 - Admin nicknames only work with the admin PIN, and regular nicknames only with the join PIN, so nobody can reach an admin account with the join PIN.
@@ -164,7 +172,7 @@ tnchi-data/                 (0700)
 │  /ca.crt                    ──► CA certificate                    ▼                  │
 │  /*                         ──► embedded React UI      chat hub (in-memory pub/sub)  │
 │                                                                   │                  │
-│                     live events (messages, presence, new rooms) ◄─┘                  │
+│              live events (messages, presence, rooms, sign-outs) ◄─┘                  │
 │                     streamed back to browsers over ChatService.Subscribe             │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -175,11 +183,11 @@ tnchi-data/                 (0700)
 
 - **Connect-RPC instead of raw gRPC.** Browsers can't speak native gRPC. Connect serves gRPC-compatible, protobuf-defined services from a plain `net/http` handler, and the browser gets typed clients plus server streaming. The API contract lives in [`proto/tnchi/chat/v1/chat.proto`](proto/tnchi/chat/v1/chat.proto):
   - `AuthService`: `Join` (PIN + nickname → session cookie), `Me`, and `Logout` (ends this device's session).
-  - `AdminService` (admins only): `ListUsers`, `LogoutUser`, `SetUserDisabled`.
+  - `AdminService` (admins only): `ListUsers`, `LogoutUser`, `SetUserDisabled`, `DeleteRoom`.
   - `RoomService`: `CreateRoom`, `ListRooms`.
-  - `ChatService`: `SendMessage`, `ListMessages` (paged history), and `Subscribe`, a server stream of messages, presence updates, new rooms, and a sign-out notice when an admin ends your session.
+  - `ChatService`: `SendMessage`, `ListMessages` (paged history), and `Subscribe`, a server stream of messages, presence updates, new and deleted rooms, and a sign-out notice when an admin ends your session.
 
-- **Files over plain HTTP, not RPC.** Uploads and downloads are ordinary `net/http` handlers, so large files stream to disk instead of being buffered in memory. Files are stored under their SHA-256 hash, so identical uploads are stored once. User-supplied filenames are only metadata and are never used as paths.
+- **Files over plain HTTP, not RPC.** Uploads and downloads are ordinary `net/http` handlers, so large files stream to disk instead of being buffered in memory. Files are stored under their SHA-256 hash, so identical uploads are stored once. When a room is deleted, any stored file that no remaining message refers to is removed from disk. User-supplied filenames are only metadata and are never used as paths.
 
 - **Embedded SQLite, pure Go.** `modernc.org/sqlite` needs no CGO, so every platform builds from one machine with `CGO_ENABLED=0`.
   - Schema migrations are embedded and applied at startup.
@@ -312,6 +320,7 @@ web/                   React + Vite + TypeScript UI, embedded via web/embed.go
 - **Disabling is by nickname.** Anyone with the join PIN can pick a new nickname, so disabling a user keeps that account out, not that person. To keep someone out for good, restart with a new join PIN as well.
 - **Nicknames aren't passwords.** Anyone with the join PIN can sign in as any regular user by typing their nickname.
 - **No private rooms.** Everyone who joins can read and post in every room. The only roles are user and admin.
+- **Deleting a room is final.** Its messages and files can't be recovered except from a backup of the data directory.
 - **No upload quota.** A joined user can fill the disk. `-max-upload` limits single files only.
 - **The CA isn't name-constrained.** It could sign certificates for any domain, so keep `tls/ca.key` private and only trust the CA on devices you control.
 - **`-pin` and `-admin-pin` are visible to other users of the host machine** (e.g. via `ps`). Omit them to use generated PINs.
