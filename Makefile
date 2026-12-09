@@ -39,10 +39,10 @@ release: web
 		GOOS=$$os GOARCH=$$arch GOARM=7 $(GOBUILD) -o $$out $(PKG) || exit 1; \
 	done
 
-## dev: Go server on :8443 (PIN 0000-0000-0000) + Vite dev server (proxying API calls to Go)
+## dev: Go server on :8443 (PIN 0000-0000-0000, admin PIN 9999-9999-9999) + Vite dev server (proxying API calls to Go)
 dev: web/node_modules/.installed
 	@trap 'kill 0' INT TERM EXIT; \
-	go run $(PKG) -data-dir ./tnchi-data -pin 0000-0000-0000 -v & \
+	go run $(PKG) -data-dir ./tnchi-data -pin 0000-0000-0000 -admin-pin 9999-9999-9999 -v & \
 	(cd web && npm run dev) & \
 	wait
 

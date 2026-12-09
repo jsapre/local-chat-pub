@@ -21,7 +21,7 @@ func newTestAuth(t *testing.T) *Auth {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { st.Close() })
-	return New("123456", st)
+	return New("123456", "9876543210", st)
 }
 
 func TestJoinAndResolveSession(t *testing.T) {

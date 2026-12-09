@@ -27,6 +27,10 @@ var (
 	ErrNotFound = errors.New("not found")
 	// ErrConflict is returned when a uniqueness constraint is violated.
 	ErrConflict = errors.New("already exists")
+	// ErrUserDisabled is returned by writes on behalf of a user who is
+	// disabled (or doesn't exist). The check is part of the INSERT, so it
+	// also catches requests that were authenticated just before the disable.
+	ErrUserDisabled = errors.New("user is disabled")
 )
 
 //go:embed migrations/*.sql

@@ -10,7 +10,7 @@ import type { Message as Message$1 } from "@bufbuild/protobuf";
  * Describes the file tnchi/chat/v1/chat.proto.
  */
 export const file_tnchi_chat_v1_chat: GenFile = /*@__PURE__*/
-  fileDesc("Chh0bmNoaS9jaGF0L3YxL2NoYXQucHJvdG8SDXRuY2hpLmNoYXQudjEiJAoEVXNlchIKCgJpZBgBIAEoCRIQCghuaWNrbmFtZRgCIAEoCSI3CgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFQoNY3JlYXRlZF9hdF9tcxgDIAEoAyJECgdGaWxlUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2l6ZRgDIAEoAxIRCgltaW1lX3R5cGUYBCABKAkilgEKB01lc3NhZ2USCgoCaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIjCgZhdXRob3IYAyABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXISDAoEdGV4dBgEIAEoCRIkCgRmaWxlGAUgASgLMhYudG5jaGkuY2hhdC52MS5GaWxlUmVmEhUKDWNyZWF0ZWRfYXRfbXMYBiABKAMiLAoLSm9pblJlcXVlc3QSCwoDcGluGAEgASgJEhAKCG5pY2tuYW1lGAIgASgJIjEKDEpvaW5SZXNwb25zZRIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyIgsKCU1lUmVxdWVzdCIvCgpNZVJlc3BvbnNlEiEKBHVzZXIYASABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXIiIQoRQ3JlYXRlUm9vbVJlcXVlc3QSDAoEbmFtZRgBIAEoCSI3ChJDcmVhdGVSb29tUmVzcG9uc2USIQoEcm9vbRgBIAEoCzITLnRuY2hpLmNoYXQudjEuUm9vbSISChBMaXN0Um9vbXNSZXF1ZXN0IjcKEUxpc3RSb29tc1Jlc3BvbnNlEiIKBXJvb21zGAEgAygLMhMudG5jaGkuY2hhdC52MS5Sb29tIjMKElNlbmRNZXNzYWdlUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJEgwKBHRleHQYAiABKAkiPgoTU2VuZE1lc3NhZ2VSZXNwb25zZRInCgdtZXNzYWdlGAEgASgLMhYudG5jaGkuY2hhdC52MS5NZXNzYWdlIkgKE0xpc3RNZXNzYWdlc1JlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCRIRCgliZWZvcmVfbXMYAiABKAMSDQoFbGltaXQYAyABKAUiQAoUTGlzdE1lc3NhZ2VzUmVzcG9uc2USKAoIbWVzc2FnZXMYASADKAsyFi50bmNoaS5jaGF0LnYxLk1lc3NhZ2UiIwoQU3Vic2NyaWJlUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJIi4KCFByZXNlbmNlEiIKBXVzZXJzGAEgAygLMhMudG5jaGkuY2hhdC52MS5Vc2VyIqEBChFTdWJzY3JpYmVSZXNwb25zZRIpCgdtZXNzYWdlGAEgASgLMhYudG5jaGkuY2hhdC52MS5NZXNzYWdlSAASKwoIcHJlc2VuY2UYAiABKAsyFy50bmNoaS5jaGF0LnYxLlByZXNlbmNlSAASKwoMcm9vbV9jcmVhdGVkGAMgASgLMhMudG5jaGkuY2hhdC52MS5Sb29tSABCBwoFZXZlbnQyiQEKC0F1dGhTZXJ2aWNlEj8KBEpvaW4SGi50bmNoaS5jaGF0LnYxLkpvaW5SZXF1ZXN0GhsudG5jaGkuY2hhdC52MS5Kb2luUmVzcG9uc2USOQoCTWUSGC50bmNoaS5jaGF0LnYxLk1lUmVxdWVzdBoZLnRuY2hpLmNoYXQudjEuTWVSZXNwb25zZTKwAQoLUm9vbVNlcnZpY2USUQoKQ3JlYXRlUm9vbRIgLnRuY2hpLmNoYXQudjEuQ3JlYXRlUm9vbVJlcXVlc3QaIS50bmNoaS5jaGF0LnYxLkNyZWF0ZVJvb21SZXNwb25zZRJOCglMaXN0Um9vbXMSHy50bmNoaS5jaGF0LnYxLkxpc3RSb29tc1JlcXVlc3QaIC50bmNoaS5jaGF0LnYxLkxpc3RSb29tc1Jlc3BvbnNlMo4CCgtDaGF0U2VydmljZRJUCgtTZW5kTWVzc2FnZRIhLnRuY2hpLmNoYXQudjEuU2VuZE1lc3NhZ2VSZXF1ZXN0GiIudG5jaGkuY2hhdC52MS5TZW5kTWVzc2FnZVJlc3BvbnNlElcKDExpc3RNZXNzYWdlcxIiLnRuY2hpLmNoYXQudjEuTGlzdE1lc3NhZ2VzUmVxdWVzdBojLnRuY2hpLmNoYXQudjEuTGlzdE1lc3NhZ2VzUmVzcG9uc2USUAoJU3Vic2NyaWJlEh8udG5jaGkuY2hhdC52MS5TdWJzY3JpYmVSZXF1ZXN0GiAudG5jaGkuY2hhdC52MS5TdWJzY3JpYmVSZXNwb25zZTABQi9aLXRuY2hpLmNvbS9sb2NhbC1jaGF0L2dlbi90bmNoaS9jaGF0L3YxO2NoYXR2MWIGcHJvdG8z");
+  fileDesc("Chh0bmNoaS9jaGF0L3YxL2NoYXQucHJvdG8SDXRuY2hpLmNoYXQudjEiNgoEVXNlchIKCgJpZBgBIAEoCRIQCghuaWNrbmFtZRgCIAEoCRIQCghpc19hZG1pbhgDIAEoCCI3CgRSb29tEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSFQoNY3JlYXRlZF9hdF9tcxgDIAEoAyJECgdGaWxlUmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2l6ZRgDIAEoAxIRCgltaW1lX3R5cGUYBCABKAkilgEKB01lc3NhZ2USCgoCaWQYASABKAkSDwoHcm9vbV9pZBgCIAEoCRIjCgZhdXRob3IYAyABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXISDAoEdGV4dBgEIAEoCRIkCgRmaWxlGAUgASgLMhYudG5jaGkuY2hhdC52MS5GaWxlUmVmEhUKDWNyZWF0ZWRfYXRfbXMYBiABKAMiLAoLSm9pblJlcXVlc3QSCwoDcGluGAEgASgJEhAKCG5pY2tuYW1lGAIgASgJIjEKDEpvaW5SZXNwb25zZRIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyIgsKCU1lUmVxdWVzdCIvCgpNZVJlc3BvbnNlEiEKBHVzZXIYASABKAsyEy50bmNoaS5jaGF0LnYxLlVzZXIiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIhChFDcmVhdGVSb29tUmVxdWVzdBIMCgRuYW1lGAEgASgJIjcKEkNyZWF0ZVJvb21SZXNwb25zZRIhCgRyb29tGAEgASgLMhMudG5jaGkuY2hhdC52MS5Sb29tIhIKEExpc3RSb29tc1JlcXVlc3QiNwoRTGlzdFJvb21zUmVzcG9uc2USIgoFcm9vbXMYASADKAsyEy50bmNoaS5jaGF0LnYxLlJvb20iUQoKVXNlclN0YXR1cxIhCgR1c2VyGAEgASgLMhMudG5jaGkuY2hhdC52MS5Vc2VyEg4KBm9ubGluZRgCIAEoCBIQCghkaXNhYmxlZBgDIAEoCCISChBMaXN0VXNlcnNSZXF1ZXN0Ij0KEUxpc3RVc2Vyc1Jlc3BvbnNlEigKBXVzZXJzGAEgAygLMhkudG5jaGkuY2hhdC52MS5Vc2VyU3RhdHVzIiQKEUxvZ291dFVzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiFAoSTG9nb3V0VXNlclJlc3BvbnNlIjsKFlNldFVzZXJEaXNhYmxlZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIQCghkaXNhYmxlZBgCIAEoCCIZChdTZXRVc2VyRGlzYWJsZWRSZXNwb25zZSIzChJTZW5kTWVzc2FnZVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCRIMCgR0ZXh0GAIgASgJIj4KE1NlbmRNZXNzYWdlUmVzcG9uc2USJwoHbWVzc2FnZRgBIAEoCzIWLnRuY2hpLmNoYXQudjEuTWVzc2FnZSJIChNMaXN0TWVzc2FnZXNSZXF1ZXN0Eg8KB3Jvb21faWQYASABKAkSEQoJYmVmb3JlX21zGAIgASgDEg0KBWxpbWl0GAMgASgFIkAKFExpc3RNZXNzYWdlc1Jlc3BvbnNlEigKCG1lc3NhZ2VzGAEgAygLMhYudG5jaGkuY2hhdC52MS5NZXNzYWdlIiMKEFN1YnNjcmliZVJlcXVlc3QSDwoHcm9vbV9pZBgBIAEoCSIuCghQcmVzZW5jZRIiCgV1c2VycxgBIAMoCzITLnRuY2hpLmNoYXQudjEuVXNlciLRAQoRU3Vic2NyaWJlUmVzcG9uc2USKQoHbWVzc2FnZRgBIAEoCzIWLnRuY2hpLmNoYXQudjEuTWVzc2FnZUgAEisKCHByZXNlbmNlGAIgASgLMhcudG5jaGkuY2hhdC52MS5QcmVzZW5jZUgAEisKDHJvb21fY3JlYXRlZBgDIAEoCzITLnRuY2hpLmNoYXQudjEuUm9vbUgAEi4KCnNpZ25lZF9vdXQYBCABKAsyGC50bmNoaS5jaGF0LnYxLlNpZ25lZE91dEgAQgcKBWV2ZW50IhsKCVNpZ25lZE91dBIOCgZyZWFzb24YASABKAky0AEKC0F1dGhTZXJ2aWNlEj8KBEpvaW4SGi50bmNoaS5jaGF0LnYxLkpvaW5SZXF1ZXN0GhsudG5jaGkuY2hhdC52MS5Kb2luUmVzcG9uc2USOQoCTWUSGC50bmNoaS5jaGF0LnYxLk1lUmVxdWVzdBoZLnRuY2hpLmNoYXQudjEuTWVSZXNwb25zZRJFCgZMb2dvdXQSHC50bmNoaS5jaGF0LnYxLkxvZ291dFJlcXVlc3QaHS50bmNoaS5jaGF0LnYxLkxvZ291dFJlc3BvbnNlMrABCgtSb29tU2VydmljZRJRCgpDcmVhdGVSb29tEiAudG5jaGkuY2hhdC52MS5DcmVhdGVSb29tUmVxdWVzdBohLnRuY2hpLmNoYXQudjEuQ3JlYXRlUm9vbVJlc3BvbnNlEk4KCUxpc3RSb29tcxIfLnRuY2hpLmNoYXQudjEuTGlzdFJvb21zUmVxdWVzdBogLnRuY2hpLmNoYXQudjEuTGlzdFJvb21zUmVzcG9uc2UykwIKDEFkbWluU2VydmljZRJOCglMaXN0VXNlcnMSHy50bmNoaS5jaGF0LnYxLkxpc3RVc2Vyc1JlcXVlc3QaIC50bmNoaS5jaGF0LnYxLkxpc3RVc2Vyc1Jlc3BvbnNlElEKCkxvZ291dFVzZXISIC50bmNoaS5jaGF0LnYxLkxvZ291dFVzZXJSZXF1ZXN0GiEudG5jaGkuY2hhdC52MS5Mb2dvdXRVc2VyUmVzcG9uc2USYAoPU2V0VXNlckRpc2FibGVkEiUudG5jaGkuY2hhdC52MS5TZXRVc2VyRGlzYWJsZWRSZXF1ZXN0GiYudG5jaGkuY2hhdC52MS5TZXRVc2VyRGlzYWJsZWRSZXNwb25zZTKOAgoLQ2hhdFNlcnZpY2USVAoLU2VuZE1lc3NhZ2USIS50bmNoaS5jaGF0LnYxLlNlbmRNZXNzYWdlUmVxdWVzdBoiLnRuY2hpLmNoYXQudjEuU2VuZE1lc3NhZ2VSZXNwb25zZRJXCgxMaXN0TWVzc2FnZXMSIi50bmNoaS5jaGF0LnYxLkxpc3RNZXNzYWdlc1JlcXVlc3QaIy50bmNoaS5jaGF0LnYxLkxpc3RNZXNzYWdlc1Jlc3BvbnNlElAKCVN1YnNjcmliZRIfLnRuY2hpLmNoYXQudjEuU3Vic2NyaWJlUmVxdWVzdBogLnRuY2hpLmNoYXQudjEuU3Vic2NyaWJlUmVzcG9uc2UwAUIvWi10bmNoaS5jb20vbG9jYWwtY2hhdC9nZW4vdG5jaGkvY2hhdC92MTtjaGF0djFiBnByb3RvMw");
 
 /**
  * @generated from message tnchi.chat.v1.User
@@ -25,6 +25,13 @@ export type User = Message$1<"tnchi.chat.v1.User"> & {
    * @generated from field: string nickname = 2;
    */
   nickname: string;
+
+  /**
+   * Set for users who joined with the admin PIN.
+   *
+   * @generated from field: bool is_admin = 3;
+   */
+  isAdmin: boolean;
 };
 
 /**
@@ -207,6 +214,32 @@ export const MeResponseSchema: GenMessage<MeResponse> = /*@__PURE__*/
   messageDesc(file_tnchi_chat_v1_chat, 7);
 
 /**
+ * @generated from message tnchi.chat.v1.LogoutRequest
+ */
+export type LogoutRequest = Message$1<"tnchi.chat.v1.LogoutRequest"> & {
+};
+
+/**
+ * Describes the message tnchi.chat.v1.LogoutRequest.
+ * Use `create(LogoutRequestSchema)` to create a new message.
+ */
+export const LogoutRequestSchema: GenMessage<LogoutRequest> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 8);
+
+/**
+ * @generated from message tnchi.chat.v1.LogoutResponse
+ */
+export type LogoutResponse = Message$1<"tnchi.chat.v1.LogoutResponse"> & {
+};
+
+/**
+ * Describes the message tnchi.chat.v1.LogoutResponse.
+ * Use `create(LogoutResponseSchema)` to create a new message.
+ */
+export const LogoutResponseSchema: GenMessage<LogoutResponse> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 9);
+
+/**
  * @generated from message tnchi.chat.v1.CreateRoomRequest
  */
 export type CreateRoomRequest = Message$1<"tnchi.chat.v1.CreateRoomRequest"> & {
@@ -221,7 +254,7 @@ export type CreateRoomRequest = Message$1<"tnchi.chat.v1.CreateRoomRequest"> & {
  * Use `create(CreateRoomRequestSchema)` to create a new message.
  */
 export const CreateRoomRequestSchema: GenMessage<CreateRoomRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 8);
+  messageDesc(file_tnchi_chat_v1_chat, 10);
 
 /**
  * @generated from message tnchi.chat.v1.CreateRoomResponse
@@ -238,7 +271,7 @@ export type CreateRoomResponse = Message$1<"tnchi.chat.v1.CreateRoomResponse"> &
  * Use `create(CreateRoomResponseSchema)` to create a new message.
  */
 export const CreateRoomResponseSchema: GenMessage<CreateRoomResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 9);
+  messageDesc(file_tnchi_chat_v1_chat, 11);
 
 /**
  * @generated from message tnchi.chat.v1.ListRoomsRequest
@@ -251,7 +284,7 @@ export type ListRoomsRequest = Message$1<"tnchi.chat.v1.ListRoomsRequest"> & {
  * Use `create(ListRoomsRequestSchema)` to create a new message.
  */
 export const ListRoomsRequestSchema: GenMessage<ListRoomsRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 10);
+  messageDesc(file_tnchi_chat_v1_chat, 12);
 
 /**
  * @generated from message tnchi.chat.v1.ListRoomsResponse
@@ -268,7 +301,133 @@ export type ListRoomsResponse = Message$1<"tnchi.chat.v1.ListRoomsResponse"> & {
  * Use `create(ListRoomsResponseSchema)` to create a new message.
  */
 export const ListRoomsResponseSchema: GenMessage<ListRoomsResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 11);
+  messageDesc(file_tnchi_chat_v1_chat, 13);
+
+/**
+ * @generated from message tnchi.chat.v1.UserStatus
+ */
+export type UserStatus = Message$1<"tnchi.chat.v1.UserStatus"> & {
+  /**
+   * @generated from field: tnchi.chat.v1.User user = 1;
+   */
+  user?: User | undefined;
+
+  /**
+   * Subscribed to at least one room right now.
+   *
+   * @generated from field: bool online = 2;
+   */
+  online: boolean;
+
+  /**
+   * @generated from field: bool disabled = 3;
+   */
+  disabled: boolean;
+};
+
+/**
+ * Describes the message tnchi.chat.v1.UserStatus.
+ * Use `create(UserStatusSchema)` to create a new message.
+ */
+export const UserStatusSchema: GenMessage<UserStatus> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 14);
+
+/**
+ * @generated from message tnchi.chat.v1.ListUsersRequest
+ */
+export type ListUsersRequest = Message$1<"tnchi.chat.v1.ListUsersRequest"> & {
+};
+
+/**
+ * Describes the message tnchi.chat.v1.ListUsersRequest.
+ * Use `create(ListUsersRequestSchema)` to create a new message.
+ */
+export const ListUsersRequestSchema: GenMessage<ListUsersRequest> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 15);
+
+/**
+ * @generated from message tnchi.chat.v1.ListUsersResponse
+ */
+export type ListUsersResponse = Message$1<"tnchi.chat.v1.ListUsersResponse"> & {
+  /**
+   * Sorted by nickname.
+   *
+   * @generated from field: repeated tnchi.chat.v1.UserStatus users = 1;
+   */
+  users: UserStatus[];
+};
+
+/**
+ * Describes the message tnchi.chat.v1.ListUsersResponse.
+ * Use `create(ListUsersResponseSchema)` to create a new message.
+ */
+export const ListUsersResponseSchema: GenMessage<ListUsersResponse> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 16);
+
+/**
+ * @generated from message tnchi.chat.v1.LogoutUserRequest
+ */
+export type LogoutUserRequest = Message$1<"tnchi.chat.v1.LogoutUserRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message tnchi.chat.v1.LogoutUserRequest.
+ * Use `create(LogoutUserRequestSchema)` to create a new message.
+ */
+export const LogoutUserRequestSchema: GenMessage<LogoutUserRequest> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 17);
+
+/**
+ * @generated from message tnchi.chat.v1.LogoutUserResponse
+ */
+export type LogoutUserResponse = Message$1<"tnchi.chat.v1.LogoutUserResponse"> & {
+};
+
+/**
+ * Describes the message tnchi.chat.v1.LogoutUserResponse.
+ * Use `create(LogoutUserResponseSchema)` to create a new message.
+ */
+export const LogoutUserResponseSchema: GenMessage<LogoutUserResponse> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 18);
+
+/**
+ * @generated from message tnchi.chat.v1.SetUserDisabledRequest
+ */
+export type SetUserDisabledRequest = Message$1<"tnchi.chat.v1.SetUserDisabledRequest"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: bool disabled = 2;
+   */
+  disabled: boolean;
+};
+
+/**
+ * Describes the message tnchi.chat.v1.SetUserDisabledRequest.
+ * Use `create(SetUserDisabledRequestSchema)` to create a new message.
+ */
+export const SetUserDisabledRequestSchema: GenMessage<SetUserDisabledRequest> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 19);
+
+/**
+ * @generated from message tnchi.chat.v1.SetUserDisabledResponse
+ */
+export type SetUserDisabledResponse = Message$1<"tnchi.chat.v1.SetUserDisabledResponse"> & {
+};
+
+/**
+ * Describes the message tnchi.chat.v1.SetUserDisabledResponse.
+ * Use `create(SetUserDisabledResponseSchema)` to create a new message.
+ */
+export const SetUserDisabledResponseSchema: GenMessage<SetUserDisabledResponse> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 20);
 
 /**
  * @generated from message tnchi.chat.v1.SendMessageRequest
@@ -290,7 +449,7 @@ export type SendMessageRequest = Message$1<"tnchi.chat.v1.SendMessageRequest"> &
  * Use `create(SendMessageRequestSchema)` to create a new message.
  */
 export const SendMessageRequestSchema: GenMessage<SendMessageRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 12);
+  messageDesc(file_tnchi_chat_v1_chat, 21);
 
 /**
  * @generated from message tnchi.chat.v1.SendMessageResponse
@@ -307,7 +466,7 @@ export type SendMessageResponse = Message$1<"tnchi.chat.v1.SendMessageResponse">
  * Use `create(SendMessageResponseSchema)` to create a new message.
  */
 export const SendMessageResponseSchema: GenMessage<SendMessageResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 13);
+  messageDesc(file_tnchi_chat_v1_chat, 22);
 
 /**
  * @generated from message tnchi.chat.v1.ListMessagesRequest
@@ -338,7 +497,7 @@ export type ListMessagesRequest = Message$1<"tnchi.chat.v1.ListMessagesRequest">
  * Use `create(ListMessagesRequestSchema)` to create a new message.
  */
 export const ListMessagesRequestSchema: GenMessage<ListMessagesRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 14);
+  messageDesc(file_tnchi_chat_v1_chat, 23);
 
 /**
  * @generated from message tnchi.chat.v1.ListMessagesResponse
@@ -355,7 +514,7 @@ export type ListMessagesResponse = Message$1<"tnchi.chat.v1.ListMessagesResponse
  * Use `create(ListMessagesResponseSchema)` to create a new message.
  */
 export const ListMessagesResponseSchema: GenMessage<ListMessagesResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 15);
+  messageDesc(file_tnchi_chat_v1_chat, 24);
 
 /**
  * @generated from message tnchi.chat.v1.SubscribeRequest
@@ -372,7 +531,7 @@ export type SubscribeRequest = Message$1<"tnchi.chat.v1.SubscribeRequest"> & {
  * Use `create(SubscribeRequestSchema)` to create a new message.
  */
 export const SubscribeRequestSchema: GenMessage<SubscribeRequest> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 16);
+  messageDesc(file_tnchi_chat_v1_chat, 25);
 
 /**
  * @generated from message tnchi.chat.v1.Presence
@@ -391,7 +550,7 @@ export type Presence = Message$1<"tnchi.chat.v1.Presence"> & {
  * Use `create(PresenceSchema)` to create a new message.
  */
 export const PresenceSchema: GenMessage<Presence> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 17);
+  messageDesc(file_tnchi_chat_v1_chat, 26);
 
 /**
  * @generated from message tnchi.chat.v1.SubscribeResponse
@@ -420,6 +579,14 @@ export type SubscribeResponse = Message$1<"tnchi.chat.v1.SubscribeResponse"> & {
      */
     value: Room;
     case: "roomCreated";
+  } | {
+    /**
+     * This user was signed out by an admin. The stream ends after it.
+     *
+     * @generated from field: tnchi.chat.v1.SignedOut signed_out = 4;
+     */
+    value: SignedOut;
+    case: "signedOut";
   } | { case: undefined; value?: undefined };
 };
 
@@ -428,7 +595,26 @@ export type SubscribeResponse = Message$1<"tnchi.chat.v1.SubscribeResponse"> & {
  * Use `create(SubscribeResponseSchema)` to create a new message.
  */
 export const SubscribeResponseSchema: GenMessage<SubscribeResponse> = /*@__PURE__*/
-  messageDesc(file_tnchi_chat_v1_chat, 18);
+  messageDesc(file_tnchi_chat_v1_chat, 27);
+
+/**
+ * @generated from message tnchi.chat.v1.SignedOut
+ */
+export type SignedOut = Message$1<"tnchi.chat.v1.SignedOut"> & {
+  /**
+   * Human-readable explanation for the UI.
+   *
+   * @generated from field: string reason = 1;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message tnchi.chat.v1.SignedOut.
+ * Use `create(SignedOutSchema)` to create a new message.
+ */
+export const SignedOutSchema: GenMessage<SignedOut> = /*@__PURE__*/
+  messageDesc(file_tnchi_chat_v1_chat, 28);
 
 /**
  * @generated from service tnchi.chat.v1.AuthService
@@ -436,7 +622,11 @@ export const SubscribeResponseSchema: GenMessage<SubscribeResponse> = /*@__PURE_
 export const AuthService: GenService<{
   /**
    * Join exchanges the server PIN and a nickname for a session cookie.
-   * The only RPC callable without a session.
+   * The only RPC callable without a session. A nickname is a persistent
+   * identity: joining again with it signs in as the same user, unless an admin
+   * has disabled that user (PermissionDenied). Joining with the admin PIN
+   * signs in as an admin user; admin nicknames can't be used with the
+   * regular PIN, and regular nicknames can't be used with the admin PIN.
    *
    * @generated from rpc tnchi.chat.v1.AuthService.Join
    */
@@ -454,6 +644,16 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof MeRequestSchema;
     output: typeof MeResponseSchema;
+  },
+  /**
+   * Logout ends the calling session (this device only) and clears its cookie.
+   *
+   * @generated from rpc tnchi.chat.v1.AuthService.Logout
+   */
+  logout: {
+    methodKind: "unary";
+    input: typeof LogoutRequestSchema;
+    output: typeof LogoutResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_tnchi_chat_v1_chat, 0);
@@ -480,6 +680,47 @@ export const RoomService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_tnchi_chat_v1_chat, 1);
+
+/**
+ * AdminService is callable only by admin users (PermissionDenied otherwise).
+ * Admin users can't be signed out or disabled through it.
+ *
+ * @generated from service tnchi.chat.v1.AdminService
+ */
+export const AdminService: GenService<{
+  /**
+   * ListUsers returns users who are online now, plus every disabled user.
+   *
+   * @generated from rpc tnchi.chat.v1.AdminService.ListUsers
+   */
+  listUsers: {
+    methodKind: "unary";
+    input: typeof ListUsersRequestSchema;
+    output: typeof ListUsersResponseSchema;
+  },
+  /**
+   * LogoutUser ends all of a user's sessions and live streams. They can join again.
+   *
+   * @generated from rpc tnchi.chat.v1.AdminService.LogoutUser
+   */
+  logoutUser: {
+    methodKind: "unary";
+    input: typeof LogoutUserRequestSchema;
+    output: typeof LogoutUserResponseSchema;
+  },
+  /**
+   * SetUserDisabled disables (and signs out) or re-enables a user. A disabled
+   * user can't join until re-enabled.
+   *
+   * @generated from rpc tnchi.chat.v1.AdminService.SetUserDisabled
+   */
+  setUserDisabled: {
+    methodKind: "unary";
+    input: typeof SetUserDisabledRequestSchema;
+    output: typeof SetUserDisabledResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_tnchi_chat_v1_chat, 2);
 
 /**
  * @generated from service tnchi.chat.v1.ChatService
@@ -514,5 +755,5 @@ export const ChatService: GenService<{
     output: typeof SubscribeResponseSchema;
   },
 }> = /*@__PURE__*/
-  serviceDesc(file_tnchi_chat_v1_chat, 2);
+  serviceDesc(file_tnchi_chat_v1_chat, 3);
 

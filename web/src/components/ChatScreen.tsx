@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { errorMessage, isUnauthenticated, roomClient } from "../api.ts";
+import { authClient, errorMessage, isUnauthenticated, roomClient } from "../api.ts";
 import type { Room, User } from "../gen/tnchi/chat/v1/chat_pb.ts";
+import { AdminPanel } from "./AdminPanel.tsx";
 import { RoomView } from "./RoomView.tsx";
 
 const ROOM_KEY = "tnchi.room";
@@ -21,9 +22,15 @@ function lastRoom(): string | null {
   }
 }
 
-export function ChatScreen({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
+const SESSION_ENDED = "Your session has ended. Join again to continue.";
+
+type Props = { user: User; onSignedOut: (reason?: string) => void };
+
+export function ChatScreen({ user, onSignedOut }: Props) {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  // Admins can swap the room view for the user-management panel.
+  const [adminOpen, setAdminOpen] = useState(false);
   // On narrow screens the room list and the room view are separate "pages".
   const [showList, setShowList] = useState(false);
   const [newRoom, setNewRoom] = useState("");
@@ -31,7 +38,7 @@ export function ChatScreen({ user, onSignedOut }: { user: User; onSignedOut: () 
 
   const handleError = useCallback(
     (err: unknown) => {
-      if (isUnauthenticated(err)) onSignedOut();
+      if (isUnauthenticated(err)) onSignedOut(SESSION_ENDED);
       else setError(errorMessage(err));
     },
     [onSignedOut],
@@ -55,6 +62,7 @@ export function ChatScreen({ user, onSignedOut }: { user: User; onSignedOut: () 
 
   function selectRoom(id: string) {
     setActiveId(id);
+    setAdminOpen(false);
     setShowList(false);
     rememberRoom(id);
   }
@@ -76,20 +84,56 @@ export function ChatScreen({ user, onSignedOut }: { user: User; onSignedOut: () 
     }
   }
 
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await authClient.logout({});
+    } catch (err) {
+      // Already signed out (e.g. by an admin) is fine; anything else is shown.
+      if (!isUnauthenticated(err)) {
+        setError(errorMessage(err));
+        setSigningOut(false);
+        return;
+      }
+    }
+    onSignedOut();
+  }
+
   const active = rooms.find((r) => r.id === activeId);
 
   return (
     <div className={`layout ${showList ? "show-list" : ""}`}>
       <aside className="sidebar">
         <header className="sidebar-head">
-          <strong>Rooms</strong>
-          <span className="muted small">as {user.nickname}</span>
+          <div className="me">
+            <strong>Rooms</strong>
+            <span className="muted small">
+              as {user.nickname}
+              {user.isAdmin && " (admin)"}
+            </span>
+          </div>
+          <button className="head-action" onClick={() => void signOut()} disabled={signingOut}>
+            Sign out
+          </button>
         </header>
+        {user.isAdmin && (
+          <button
+            className={`room-item admin-link ${adminOpen ? "active" : ""}`}
+            onClick={() => {
+              setAdminOpen(true);
+              setShowList(false);
+            }}
+          >
+            Manage users
+          </button>
+        )}
         <nav className="room-list">
           {rooms.map((r) => (
             <button
               key={r.id}
-              className={`room-item ${r.id === activeId ? "active" : ""}`}
+              className={`room-item ${r.id === activeId && !adminOpen ? "active" : ""}`}
               onClick={() => selectRoom(r.id)}
             >
               # {r.name}
@@ -112,7 +156,9 @@ export function ChatScreen({ user, onSignedOut }: { user: User; onSignedOut: () 
       </aside>
 
       <main className="main">
-        {active ? (
+        {adminOpen ? (
+          <AdminPanel onBack={() => setShowList(true)} onError={handleError} />
+        ) : active ? (
           <RoomView
             key={active.id}
             room={active}
@@ -120,6 +166,7 @@ export function ChatScreen({ user, onSignedOut }: { user: User; onSignedOut: () 
             onBack={() => setShowList(true)}
             onRoomCreated={addRoom}
             onError={handleError}
+            onSignedOut={onSignedOut}
           />
         ) : (
           <div className="center-screen muted">Pick or create a room.</div>

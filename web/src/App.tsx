@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { authClient, isUnauthenticated } from "./api.ts";
 import { ChatScreen } from "./components/ChatScreen.tsx";
 import { JoinScreen } from "./components/JoinScreen.tsx";
@@ -10,6 +10,17 @@ type SessionState = User | null | undefined;
 export function App() {
   const [user, setUser] = useState<SessionState>(undefined);
   const [error, setError] = useState<string | null>(null);
+  // Why the user was signed out (shown on the join screen), if we know.
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const onJoined = useCallback((u: User) => {
+    setNotice(null);
+    setUser(u);
+  }, []);
+  const onSignedOut = useCallback((reason?: string) => {
+    setNotice(reason ?? null);
+    setUser(null);
+  }, []);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -26,6 +37,6 @@ export function App() {
 
   if (error) return <div className="center-screen muted">{error}</div>;
   if (user === undefined) return <div className="center-screen muted">Connecting…</div>;
-  if (user === null) return <JoinScreen onJoined={setUser} />;
-  return <ChatScreen user={user} onSignedOut={() => setUser(null)} />;
+  if (user === null) return <JoinScreen onJoined={onJoined} notice={notice} />;
+  return <ChatScreen user={user} onSignedOut={onSignedOut} />;
 }

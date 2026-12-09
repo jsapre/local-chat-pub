@@ -107,15 +107,25 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Uploads can run for hours: CreateFile and CreateMessage refuse a user
+	// who was disabled since the session check.
 	f, err := h.store.CreateFile(ctx, store.File{
 		RoomID: roomID, UploaderID: u.ID, Name: name,
 		Size: blob.size, MIMEType: blob.mime, SHA256: blob.sha,
 	})
+	if errors.Is(err, store.ErrUserDisabled) {
+		http.Error(w, "not joined", http.StatusUnauthorized)
+		return
+	}
 	if err != nil {
 		h.fail(w, r, "record file", err)
 		return
 	}
 	m, err := h.store.CreateMessage(ctx, store.NewMessage{RoomID: roomID, AuthorID: u.ID, FileID: f.ID})
+	if errors.Is(err, store.ErrUserDisabled) {
+		http.Error(w, "not joined", http.StatusUnauthorized)
+		return
+	}
 	if err != nil {
 		h.fail(w, r, "create file message", err)
 		return

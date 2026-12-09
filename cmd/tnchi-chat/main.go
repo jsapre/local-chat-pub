@@ -41,6 +41,7 @@ type config struct {
 	addr         string
 	dataDir      string
 	pin          string
+	adminPIN     string
 	maxUploadMB  int64
 	httpRedirect string
 	verbose      bool
@@ -52,6 +53,7 @@ func main() {
 	flag.StringVar(&cfg.addr, "addr", ":8443", "HTTPS listen address")
 	flag.StringVar(&cfg.dataDir, "data-dir", "./tnchi-data", "directory for the database, uploads and TLS keys")
 	flag.StringVar(&cfg.pin, "pin", "", "join PIN (random 12 digits if empty; spaces and dashes are ignored)")
+	flag.StringVar(&cfg.adminPIN, "admin-pin", "", fmt.Sprintf("admin PIN, for signing users out and disabling them (random %d digits if empty; at least %d characters)", auth.DefaultPINDigits, auth.RecommendedPINLength))
 	flag.Int64Var(&cfg.maxUploadMB, "max-upload", 100, "max upload size in MB")
 	flag.StringVar(&cfg.httpRedirect, "http-redirect", "", "optional plain-HTTP address (e.g. :8080) that serves /ca.crt and redirects to HTTPS")
 	flag.BoolVar(&cfg.verbose, "v", false, "debug logging (logs every request)")
@@ -93,6 +95,20 @@ func run(cfg config, log *slog.Logger) error {
 	} else {
 		cfg.pin = auth.RandomPIN(auth.DefaultPINDigits)
 	}
+	// The admin PIN is never rotated, so an operator-chosen one must be long.
+	if cfg.adminPIN != "" {
+		cfg.adminPIN = auth.NormalizePIN(cfg.adminPIN)
+		if len(cfg.adminPIN) < auth.RecommendedPINLength {
+			return fmt.Errorf("-admin-pin must be at least %d characters (spaces and dashes don't count)", auth.RecommendedPINLength)
+		}
+		if cfg.adminPIN == cfg.pin {
+			return errors.New("-admin-pin must differ from -pin")
+		}
+	} else {
+		for cfg.adminPIN == "" || cfg.adminPIN == cfg.pin {
+			cfg.adminPIN = auth.RandomPIN(auth.DefaultPINDigits)
+		}
+	}
 
 	ips, dns := tlscert.DefaultSANs()
 	certs, err := tlscert.Ensure(filepath.Join(cfg.dataDir, "tls"), ips, dns, time.Now())
@@ -107,7 +123,7 @@ func run(cfg config, log *slog.Logger) error {
 	defer st.Close()
 
 	hub := chat.NewHub(64)
-	authn := auth.New(cfg.pin, st)
+	authn := auth.New(cfg.pin, cfg.adminPIN, st)
 	if operatorPIN {
 		// Only a PIN the operator chose can be weak; generated PINs never rotate.
 		authn.RotateOnceUnderAttack(func(newPIN string) {
@@ -188,7 +204,7 @@ func run(cfg config, log *slog.Logger) error {
 }
 
 // printBanner writes the join details to stdout for the operator. This is the
-// one place the PIN is shown; it never goes through the logger.
+// one place the PINs are shown; they never go through the logger.
 func printBanner(certs *tlscert.Bundle, cfg config) {
 	host, port, _ := net.SplitHostPort(cfg.addr)
 	fmt.Println()
@@ -204,6 +220,7 @@ func printBanner(certs *tlscert.Bundle, cfg config) {
 	}
 	fmt.Println()
 	fmt.Println("  Join PIN:      ", auth.FormatPIN(cfg.pin))
+	fmt.Println("  Admin PIN:     ", auth.FormatPIN(cfg.adminPIN), "(keep this to yourself)")
 	fmt.Println("  CA fingerprint:", certs.CAFingerprint)
 	fmt.Println("  Trust the CA by downloading /ca.crt on each device (see CLAUDE.md).")
 	if cfg.httpRedirect != "" {

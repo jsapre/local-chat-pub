@@ -9,6 +9,8 @@ option go_package = "tnchi.com/local-chat/gen/tnchi/chat/v1;chatv1";
 message User {
   string id = 1;
   string nickname = 2;
+  // Set for users who joined with the admin PIN.
+  bool is_admin = 3;
 }
 
 message Room {
@@ -38,10 +40,16 @@ message Message {
 
 service AuthService {
   // Join exchanges the server PIN and a nickname for a session cookie.
-  // The only RPC callable without a session.
+  // The only RPC callable without a session. A nickname is a persistent
+  // identity: joining again with it signs in as the same user, unless an admin
+  // has disabled that user (PermissionDenied). Joining with the admin PIN
+  // signs in as an admin user; admin nicknames can't be used with the
+  // regular PIN, and regular nicknames can't be used with the admin PIN.
   rpc Join(JoinRequest) returns (JoinResponse);
   // Me returns the current session's user, or Unauthenticated.
   rpc Me(MeRequest) returns (MeResponse);
+  // Logout ends the calling session (this device only) and clears its cookie.
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
 }
 
 message JoinRequest {
@@ -58,6 +66,10 @@ message MeRequest {}
 message MeResponse {
   User user = 1;
 }
+
+message LogoutRequest {}
+
+message LogoutResponse {}
 
 // ---------- RoomService ----------
 
@@ -79,6 +91,47 @@ message ListRoomsRequest {}
 message ListRoomsResponse {
   repeated Room rooms = 1;
 }
+
+// ---------- AdminService ----------
+
+// AdminService is callable only by admin users (PermissionDenied otherwise).
+// Admin users can't be signed out or disabled through it.
+service AdminService {
+  // ListUsers returns users who are online now, plus every disabled user.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  // LogoutUser ends all of a user's sessions and live streams. They can join again.
+  rpc LogoutUser(LogoutUserRequest) returns (LogoutUserResponse);
+  // SetUserDisabled disables (and signs out) or re-enables a user. A disabled
+  // user can't join until re-enabled.
+  rpc SetUserDisabled(SetUserDisabledRequest) returns (SetUserDisabledResponse);
+}
+
+message UserStatus {
+  User user = 1;
+  // Subscribed to at least one room right now.
+  bool online = 2;
+  bool disabled = 3;
+}
+
+message ListUsersRequest {}
+
+message ListUsersResponse {
+  // Sorted by nickname.
+  repeated UserStatus users = 1;
+}
+
+message LogoutUserRequest {
+  string user_id = 1;
+}
+
+message LogoutUserResponse {}
+
+message SetUserDisabledRequest {
+  string user_id = 1;
+  bool disabled = 2;
+}
+
+message SetUserDisabledResponse {}
 
 // ---------- ChatService ----------
 
@@ -126,5 +179,12 @@ message SubscribeResponse {
     Presence presence = 2;
     // Broadcast to every subscriber, whatever room they are watching.
     Room room_created = 3;
+    // This user was signed out by an admin. The stream ends after it.
+    SignedOut signed_out = 4;
   }
+}
+
+message SignedOut {
+  // Human-readable explanation for the UI.
+  string reason = 1;
 }

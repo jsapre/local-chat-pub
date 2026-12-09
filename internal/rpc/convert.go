@@ -7,7 +7,7 @@ import (
 )
 
 func toUser(u store.User) *chatv1.User {
-	return &chatv1.User{Id: u.ID, Nickname: u.Nickname}
+	return &chatv1.User{Id: u.ID, Nickname: u.Nickname, IsAdmin: u.IsAdmin}
 }
 
 func toRoom(r store.Room) *chatv1.Room {
@@ -37,6 +37,8 @@ func toEvent(ev chat.Event) *chatv1.SubscribeResponse {
 	switch {
 	case ev.Message != nil:
 		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_Message{Message: toMessage(*ev.Message)}}
+	case ev.SignedOut != nil:
+		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_SignedOut{SignedOut: &chatv1.SignedOut{Reason: ev.SignedOut.Reason}}}
 	case ev.RoomCreated != nil:
 		return &chatv1.SubscribeResponse{Event: &chatv1.SubscribeResponse_RoomCreated{RoomCreated: toRoom(*ev.RoomCreated)}}
 	default:
